@@ -48,3 +48,16 @@ jobs:
         run: zig test kernel/zig/abi.zig
       - name: Test desktop utilities
         run: zig test desktop/zig/ui_helpers.zig
+
+  desktop-preview:
+    name: Desktop preview smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify interactive desktop entry and controls
+        run: |
+          test -s desktop/demo/index.html
+          grep -q 'id="app-window"' desktop/demo/index.html
+          grep -q 'id="launcher"' desktop/demo/index.html
+          grep -q 'data-open="terminal"' desktop/demo/index.html
+          grep -q "addEventListener('pointermove'" desktop/demo/index.html
