@@ -3,16 +3,18 @@
 Oreboot is experimental. Each milestone should be independently reviewable and tested before the next one begins.
 
 ## Phase 0 — repository foundation
-- [x] Document the project scope and limitations.
+- [x] Document project scope and limitations.
 - [x] Add a Rust workspace and a `no_std` kernel crate.
 - [x] Set the initial target to x86_64 bare metal.
+- [x] Add initial kernel subsystem interface boundaries.
+- [x] Add bounded ELF64, PE32+ and Mach-O64 header recognition.
 - [ ] Add formatting, lint and build checks in CI.
 
 ## Phase 1 — bootable kernel
 - [ ] Select and pin a UEFI boot protocol/bootloader.
 - [ ] Add a linker script and kernel image build.
 - [ ] Enter the kernel in a known CPU state.
-- [ ] Print a boot banner to a framebuffer or serial console.
+- [ ] Print a boot banner to framebuffer or serial.
 - [ ] Boot in QEMU and document the exact command.
 
 ## Phase 2 — kernel essentials
@@ -21,21 +23,28 @@ Oreboot is experimental. Each milestone should be independently reviewable and t
 - [ ] Timer and basic scheduler.
 - [ ] Kernel heap allocator.
 - [ ] Serial and framebuffer output.
+- [ ] Device model and first virtual hardware drivers.
 
 ## Phase 3 — userspace
-- [ ] Define a stable syscall ABI.
+- [ ] Define and version a stable syscall ABI.
 - [ ] Add process and address-space management.
-- [ ] Add an executable loader and a minimal init process.
-- [ ] Build core filesystem and device interfaces.
+- [ ] Add a complete, hardened executable loader.
+- [ ] Add a minimal init process and core services.
+- [ ] Build filesystem and IPC interfaces.
 
 ## Phase 4 — desktop
-- [ ] Windowing and input foundations.
-- [ ] Oreboot shell, settings and file manager.
+- [ ] Framebuffer renderer and compositor.
+- [ ] Windowing, pointer and keyboard input.
+- [ ] Oreboot shell, taskbar, launcher, settings and file manager.
 - [ ] Application packaging and developer tools.
 
 ## Phase 5 — compatibility research
-- [ ] Linux executable and syscall compatibility research.
-- [ ] Windows PE and Win32 compatibility research.
-- [ ] macOS Mach-O and Darwin compatibility feasibility research.
+- [x] Define separate Linux, Windows and macOS compatibility tracks.
+- [x] Add initial bounded ELF64, PE32+ and Mach-O64 header recognition.
+- [ ] Add adversarial parser tests and fuzzing.
+- [ ] Linux: ELF loading, Linux syscall ABI and userspace libraries.
+- [ ] Windows: PE loading, imports/relocations and selected Win32 APIs.
+- [ ] macOS: Mach-O loading and selected Darwin APIs feasibility work.
+- [ ] Build compatibility test suites from legally usable fixtures.
 
-Full compatibility is not guaranteed. Each compatibility target requires substantial independent engineering and may have legal, API, hardware or licensing limitations.
+Full compatibility is not guaranteed. Header recognition is not application compatibility.

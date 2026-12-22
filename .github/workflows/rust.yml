@@ -1,0 +1,19 @@
+name: Rust checks
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-none
+      - name: Test host-side compatibility parser
+        run: cargo test -p oreboot-loader-core --target x86_64-unknown-linux-gnu
+      - name: Check bare-metal kernel
+        run: cargo check -p oreboot-kernel --target x86_64-unknown-none

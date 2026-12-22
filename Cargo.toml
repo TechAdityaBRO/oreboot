@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["kernel"]
+members = ["kernel", "compat/loader-core"]
 
 [workspace.package]
 version = "0.1.0"
