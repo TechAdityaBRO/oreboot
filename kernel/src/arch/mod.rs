@@ -1,5 +1,7 @@
 //! Architecture-specific interfaces kept separate from portable kernel code.
 
+pub mod x86_64;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Architecture {
     X86_64,
