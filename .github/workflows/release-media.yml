@@ -105,7 +105,7 @@ jobs:
           rmdir "$MOUNT_DIR"
 
           cat > iso-root/README.txt <<EOF
-          Oreboot ${VERSION} — x86_64 UEFI firmware-entry preview
+          Oreboot ${VERSION} — x86_64 UEFI kernel-handoff preview
 
           Boot the ISO in a UEFI virtual machine, or write the IMG to a spare USB drive.
           The removable-media boot path is EFI/BOOT/BOOTX64.EFI.
@@ -129,7 +129,7 @@ jobs:
           Target: x86_64 UEFI
           Entry application: BOOTX64.EFI
           Media: UEFI El Torito ISO and GPT/FAT32 disk image
-          Scope: firmware-entry smoke test only; no kernel handoff yet.
+          Scope: linked kernel handoff after ExitBootServices; no separate kernel image loader yet.
           Source commit: ${GITHUB_SHA}
           EOF
 
