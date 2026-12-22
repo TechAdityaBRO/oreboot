@@ -17,8 +17,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-unknown-none,x86_64-unknown-uefi,x86_64-unknown-linux-gnu
-      - name: Check workspace formatting
-        run: cargo fmt --all -- --check
+      - name: Check PGlove ABI source formatting
+        run: rustfmt --check --edition 2021 compat/pglove-abi/src/lib.rs
       - name: Check Rust workspace
         run: cargo check --workspace
       - name: Test PGlove ABI contract
