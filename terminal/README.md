@@ -1,23 +1,16 @@
 # Oreboot Terminal
 
-The terminal is a user-space application with a Python-powered command environment prototype.
+The terminal prototype is written in **Rust** and currently runs as a normal host-side program.
 
-## Run the host-side prototype
+## Run
 
 From the repository root:
 
 ```sh
-python3 terminal/src/main.py
+cargo run --manifest-path terminal/Cargo.toml
+cargo test --manifest-path terminal/Cargo.toml
 ```
 
-Run its unit tests:
+Commands currently supported: `help`, `version`, `echo`, and `exit`.
 
-```sh
-python3 -m unittest discover -s terminal/src -p 'test_*.py'
-```
-
-The current command set is intentionally small: `help`, `version`, `echo`, `clear`, and `exit`. It does not execute arbitrary host commands, and it is not yet connected to an Oreboot kernel or terminal window.
-
-Python is not part of the kernel. On-device execution depends on a working process model, filesystem, runtime port, and permission-checked system APIs.
-
-See [Language and desktop architecture](../docs/LANGUAGE-STRATEGY.md).
+This prototype deliberately does not execute arbitrary host commands. It is not yet connected to an Oreboot kernel, process service, filesystem, or graphical terminal window. A future native terminal will use a documented user-space service/syscall interface; it will not run with kernel privileges.
