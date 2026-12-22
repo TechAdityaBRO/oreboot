@@ -24,6 +24,7 @@ Compatibility is a long-term goal, not a current feature. Recognizing an executa
 - [Reference architecture study](docs/REFERENCE-ARCHITECTURE.md)
 - [ReactOS architecture study](docs/REACTOS-ARCHITECTURE-STUDY.md)
 - [Boot media and releases](docs/BOOT-MEDIA.md)
+- [PGlove native compatibility](docs/P-GLOVE-COMPATIBILITY.md)
 - [Roadmap](docs/ROADMAP.md)
 
 ## Repository layout
