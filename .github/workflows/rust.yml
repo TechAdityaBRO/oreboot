@@ -58,6 +58,8 @@ jobs:
         run: |
           test -s desktop/demo/index.html
           grep -q 'id="app-window"' desktop/demo/index.html
-          grep -q 'id="launcher"' desktop/demo/index.html
-          grep -q 'data-open="terminal"' desktop/demo/index.html
+          grep -q 'id="start-panel"' desktop/demo/index.html
+          grep -q 'id="quick-panel"' desktop/demo/index.html
+          grep -q 'data-app="terminal"' desktop/demo/index.html
           grep -q "addEventListener('pointermove'" desktop/demo/index.html
+          grep -q 'id="maximize"' desktop/demo/index.html
