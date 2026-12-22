@@ -8,12 +8,10 @@
 //! Oreboot kernel. Keep these ABI definitions local and deliberately small.
 
 use core::panic::PanicInfo;
-use core::ptr;
 
 type EfiStatus = usize;
 type EfiHandle = *mut core::ffi::c_void;
 
-const EFI_SUCCESS: EfiStatus = 0;
 const EFI_INVALID_PARAMETER: EfiStatus = 2;
 
 #[repr(C)]
@@ -78,7 +76,7 @@ pub extern "efiapi" fn efi_main(
         return EFI_INVALID_PARAMETER;
     };
 
-    const BANNER: [u16; 34] = [
+    const BANNER: [u16; 35] = [
         79, 114, 101, 98, 111, 111, 116, 32, 85, 69, 70, 73, 32, 101, 110, 116, 114, 121, 32,
         111, 107, 46, 32, 75, 101, 114, 110, 101, 108, 32, 110, 111, 116, 32, 0,
     ];
