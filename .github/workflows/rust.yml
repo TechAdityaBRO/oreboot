@@ -2,7 +2,7 @@ name: Oreboot checks
 
 on:
   push:
-    branches: [main, "feat/**", "fix/**"]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -13,10 +13,22 @@ jobs:
     name: Rust host and UEFI checks
     runs-on: ubuntu-latest
     steps:
+      # Oreboot is stored with Git's SHA-256 object format. Configure the
+      # runner before actions/checkout initializes its local repository.
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-unknown-none,x86_64-unknown-uefi,x86_64-unknown-linux-gnu
+      - name: Check PGlove ABI source formatting
+        run: rustfmt --check --edition 2021 compat/pglove-abi/src/lib.rs
+      - name: Check Rust workspace
+        run: cargo check --workspace
+      - name: Test PGlove ABI contract
+        run: cargo test -p oreboot-pglove-abi
       - name: Test host-side compatibility parser
         run: cargo test -p oreboot-loader-core --target x86_64-unknown-linux-gnu
       - name: Check bare-metal kernel foundation
@@ -30,17 +42,29 @@ jobs:
     name: C kernel ABI tests
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
       - name: Compile with strict warnings
         run: cc -std=c11 -Wall -Wextra -Werror -pedantic -Ikernel/c/include kernel/c/abi.c kernel/c/tests/abi_test.c -o /tmp/oreboot-kernel-abi-test
       - name: Run ABI tests
         run: /tmp/oreboot-kernel-abi-test
+      - name: Compile PGlove ABI layout test
+        run: cc -std=c11 -Wall -Wextra -Werror -pedantic -Icompat/pglove-abi/include compat/pglove-abi/tests/abi_layout.c -o /tmp/oreboot-pglove-abi-test
+      - name: Run PGlove ABI layout test
+        run: /tmp/oreboot-pglove-abi-test
 
   zig:
     name: Zig utility tests
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
       - uses: goto-bus-stop/setup-zig@v2
         with:
           version: 0.13.0
@@ -53,7 +77,11 @@ jobs:
     name: Desktop preview smoke test
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
       - name: Verify interactive desktop entry and controls
         run: |
           test -s desktop/demo/index.html

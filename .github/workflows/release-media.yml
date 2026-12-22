@@ -3,10 +3,14 @@ name: Build Oreboot boot media
 on:
   pull_request:
   push:
-    branches: [main, "feat/**", "fix/**"]
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without the v prefix (for example 0.1.0)"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -17,11 +21,16 @@ concurrency:
 
 jobs:
   build-media:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
     name: Build x86_64 UEFI media
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
 
       - name: Install image tools
         run: |
@@ -38,12 +47,18 @@ jobs:
 
       - name: Package UEFI boot media
         shell: bash
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
         run: |
           set -euo pipefail
 
           VERSION="${GITHUB_REF_NAME}"
           if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
-            VERSION="manual-${GITHUB_SHA:0:7}"
+            if [[ -n "${VERSION_INPUT}" ]]; then
+              VERSION="v${VERSION_INPUT#v}"
+            else
+              VERSION="manual-${GITHUB_SHA:0:7}"
+            fi
           fi
 
           APP="target/x86_64-unknown-uefi/release/oreboot-uefi.efi"
@@ -136,11 +151,46 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Create version tag for manual release
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/github-script@v7
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        with:
+          script: |
+            const version = process.env.RELEASE_VERSION;
+            if (!/^\d+\.\d+\.\d+$/.test(version)) {
+              core.setFailed("Version must use MAJOR.MINOR.PATCH, for example 0.1.0.");
+              return;
+            }
+            const tag = "v" + version;
+            try {
+              const existing = await github.rest.git.getRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: "tags/" + tag
+              });
+              if (existing.data.object.sha !== context.sha) {
+                core.setFailed("Tag " + tag + " already exists on a different commit; refusing to overwrite it.");
+              }
+              return;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            await github.rest.git.createRef({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: "refs/tags/" + tag,
+              sha: context.sha
+            });
+
       - name: Publish GitHub Release
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          name: Oreboot ${{ github.ref_name }}
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: Oreboot ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
           generate_release_notes: true
           files: |
             dist/*.iso
