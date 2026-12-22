@@ -24,7 +24,7 @@ Oreboot is experimental. Each milestone should be independently reviewable and t
 - [ ] Interrupt descriptor table and exception reporting.
 - [ ] Timer and basic scheduler.
 - [ ] Kernel heap allocator.
-- [ ] Serial and framebuffer output.
+- [ ] Serial and framebuffer discovery/mapping.
 - [ ] Device model and first virtual hardware drivers.
 
 ## Phase 3 — userspace
@@ -34,11 +34,17 @@ Oreboot is experimental. Each milestone should be independently reviewable and t
 - [ ] Add a minimal init process and core services.
 - [ ] Build filesystem and IPC interfaces.
 
-## Phase 4 — desktop
-- [ ] Framebuffer renderer and compositor.
-- [ ] Windowing, pointer and keyboard input.
-- [ ] Oreboot shell, taskbar, launcher, settings and file manager.
-- [ ] Application packaging and developer tools.
+## Phase 4 — native C3 desktop
+- [x] Define C3 desktop state and window operations.
+- [x] Add a caller-owned framebuffer renderer foundation in C3.
+- [x] Add normalized input-event handling at the desktop boundary.
+- [ ] Pin the C3 compiler and add native desktop compile/test CI.
+- [ ] Connect framebuffer discovery and mapping to the native renderer.
+- [ ] Connect keyboard and pointer drivers to normalized desktop events.
+- [ ] Add text/font rendering, damage tracking and cursor rendering.
+- [ ] Add a native compositor loop and window-surface protocol.
+- [ ] Add shell, taskbar, launcher, settings and file manager as native components.
+- [ ] Launch native applications through the process service.
 
 ## Phase 5 — compatibility research
 - [x] Define separate Linux, Windows and macOS compatibility tracks.
