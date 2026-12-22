@@ -55,3 +55,25 @@ metadata inspection and tests only.
 - [ ] PE imports/relocations and a minimal Win32 console subset.
 - [ ] Mach-O load commands and Darwin feasibility study.
 - [ ] Compatibility fixtures with documented provenance and licenses.
+
+
+## Hardware platform: x86-64 and AMD AM5
+
+The kernel architecture baseline is x86-64. AMD AM5 is a first-class hardware
+validation target, including Ryzen 7000, 8000G and 9000 desktop families.
+The long-term goal is broad AM5 compatibility, not a claim that every board,
+firmware revision or integrated device already works.
+
+The early x86-64 CPU discovery module reads CPUID vendor, family, model,
+stepping, long-mode, NX and local-APIC capability bits. It does not yet
+initialize the APIC, enable NX, tune performance features or identify every
+AMD-specific extension. Feature use must be gated by detected capabilities.
+
+AM5 support depends on firmware and board implementation as well as the CPU.
+Required platform work includes ACPI table discovery, MADT/APIC setup,
+PCI/PCIe enumeration, IOMMU awareness, timer calibration, NVMe, USB, audio,
+network and graphics drivers, and testing across real boards.
+
+QEMU x86-64 remains the repeatable development baseline. Hardware support
+must be reported by tested motherboard/firmware/device combinations; CPUID
+recognition alone is not hardware compatibility.
