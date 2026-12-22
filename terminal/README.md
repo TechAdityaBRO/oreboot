@@ -1,7 +1,23 @@
 # Oreboot Terminal
 
-The planned terminal is a user-space application with a native terminal frontend and a Python-powered interactive command environment.
+The terminal is a user-space application with a Python-powered command environment prototype.
 
-Python is not part of the kernel. Begin with a host-side prototype; on-device execution depends on a working process model, filesystem, runtime port, and permission-checked system APIs.
+## Run the host-side prototype
 
-See [Language and desktop architecture](../docs/LANGUAGE-STRATEGY.md) for the component boundaries and staged plan.
+From the repository root:
+
+```sh
+python3 terminal/src/main.py
+```
+
+Run its unit tests:
+
+```sh
+python3 -m unittest discover -s terminal/src -p 'test_*.py'
+```
+
+The current command set is intentionally small: `help`, `version`, `echo`, `clear`, and `exit`. It does not execute arbitrary host commands, and it is not yet connected to an Oreboot kernel or terminal window.
+
+Python is not part of the kernel. On-device execution depends on a working process model, filesystem, runtime port, and permission-checked system APIs.
+
+See [Language and desktop architecture](../docs/LANGUAGE-STRATEGY.md).
