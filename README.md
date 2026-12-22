@@ -2,65 +2,61 @@
 
 **An experimental, open-source operating system project for x86_64.**
 
-Oreboot aims to grow from a small custom kernel into a complete desktop operating system, with a consistent system interface, developer tools, and a pixel-inspired desktop experience.
-
-> **Project status:** very early development. Oreboot does not yet boot or run third-party applications.
+> **Status:** early development. Oreboot does not yet boot or run third-party applications.
 
 ## Vision
 
-- A custom kernel written primarily in Rust.
+- A custom Rust `no_std` kernel.
 - UEFI boot on x86_64 hardware and virtual machines.
-- A clear, documented system-call and userspace interface.
-- A custom C3 desktop shell and core system applications.
-- Compatibility work, explored incrementally:
-  - Linux: Linux-compatible executable and syscall support.
-  - Windows: PE/Win32 compatibility layers.
-  - macOS: research into Mach-O and Darwin interfaces, subject to technical and licensing constraints.
+- A documented, versioned userspace syscall interface.
+- A custom C3 desktop and first-party applications.
+- Independent Linux, Windows and macOS application-compatibility research.
 
-Compatibility with these operating systems is a long-term research goal, not a current feature. Running an application's file format alone is not enough; its APIs, libraries, services, graphics and system behavior must also be supported.
+Compatibility is a long-term goal, not a current feature. Recognizing an executable format is not the same as loading or running an application: APIs, libraries, syscalls, services, graphics and system behavior must also be supported.
+
+## Architecture
+
+- [Kernel architecture](docs/KERNEL-ARCHITECTURE.md)
+- [Application compatibility](docs/COMPATIBILITY.md)
+- [Reference architecture study](docs/REFERENCE-ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
 
 ## Repository layout
 
 ```text
 oreboot/
-├── .cargo/
-│   └── config.toml
+├── compat/loader-core/    # bounded executable-header inspection
+├── desktop/               # C3 userspace desktop foundation
 ├── docs/
-│   └── ROADMAP.md
-├── kernel/
-│   ├── Cargo.toml
-│   └── src/
-│       └── lib.rs
-├── .gitignore
-├── Cargo.toml
-├── LICENSE
-└── README.md
+├── kernel/                # Rust no_std kernel foundation
+└── Cargo.toml
 ```
 
 ## Development
 
-Prerequisites:
-- Rust toolchain (stable)
-- rust-src component
-- A host with Rust's `x86_64-unknown-none` target available
-
-Install the target:
+Install the bare-metal target:
 
 ```sh
 rustup target add x86_64-unknown-none
 ```
 
-Check the kernel crate:
+Check the Rust workspace:
 
 ```sh
-cargo check -p oreboot-kernel
+cargo check --workspace
 ```
 
-This first milestone is only a compile-checkable `no_std` kernel foundation. A bootloader, linker setup, executable kernel image, drivers and emulator boot test still need to be added.
+Run host-side executable-header tests:
+
+```sh
+cargo test -p oreboot-loader-core
+```
+
+The kernel is still a compile-checkable library foundation. A bootloader, linker setup, executable kernel image, drivers and emulator boot test remain future work. The compatibility crate inspects a small subset of executable headers only; it does not load or execute applications.
 
 ## Contributing
 
-Issues and pull requests are welcome. Please keep changes small, explain hardware assumptions, and include reproducible test steps.
+Keep changes small, document hardware and ABI assumptions, include reproducible test steps, and verify the provenance and license of external dependencies.
 
 ## License
 
