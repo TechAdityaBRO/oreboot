@@ -36,6 +36,42 @@ jobs:
       - name: Test host-side Rust terminal
         run: cargo test --manifest-path terminal/Cargo.toml --target x86_64-unknown-linux-gnu
 
+  uefi-qemu-handoff:
+    name: UEFI to kernel handoff (QEMU)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-uefi
+      - name: Install QEMU, OVMF and FAT tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 ovmf dosfstools mtools
+      - name: Build UEFI application
+        run: cargo build --release -p oreboot-uefi --target x86_64-unknown-uefi
+      - name: Create removable-media EFI volume
+        run: |
+          mkdir -p esp/EFI/BOOT
+          cp target/x86_64-unknown-uefi/release/oreboot-uefi.efi esp/EFI/BOOT/BOOTX64.EFI
+      - name: Boot and verify kernel handoff
+        run: |
+          set +e
+          timeout 15s qemu-system-x86_64 \
+            -machine q35 -m 256 \
+            -bios /usr/share/OVMF/OVMF_CODE.fd \
+            -drive format=raw,file=fat:rw:esp \
+            -debugcon file:/tmp/oreboot-debug.log \
+            -global isa-debugcon.iobase=0xe9 \
+            -display none -serial none -monitor none \
+            -no-reboot -no-shutdown
+          status=$?
+          set -e
+          test "$status" -eq 124
+          grep -q "OREBOOT: kernel handoff OK" /tmp/oreboot-debug.log
+
   c-kernel:
     name: C kernel ABI tests
     runs-on: ubuntu-latest
