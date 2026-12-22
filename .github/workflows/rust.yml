@@ -59,11 +59,11 @@ jobs:
       - name: Boot and verify kernel handoff
         run: |
           set +e
+          OVMF_CODE="$(find /usr/share -type f -name 'OVMF_CODE*.fd' | head -n 1)"
+          test -n "$OVMF_CODE"
           timeout 15s qemu-system-x86_64 \
             -machine q35 -m 256 \
-            OVMF_CODE="$(find /usr/share -type f -name 'OVMF_CODE*.fd' | head -n 1)"
-          test -n "$OVMF_CODE"
-          -bios "$OVMF_CODE" \
+            -bios "$OVMF_CODE" \
             -drive format=raw,file=fat:rw:esp \
             -debugcon file:/tmp/oreboot-debug.log \
             -global isa-debugcon.iobase=0xe9 \
