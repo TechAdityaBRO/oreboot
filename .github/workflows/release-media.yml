@@ -3,7 +3,6 @@ name: Build Oreboot boot media
 on:
   pull_request:
   push:
-    branches: [main]
     tags:
       - "v*"
   workflow_dispatch:
@@ -156,7 +155,7 @@ jobs:
         with:
           script: |
             const version = process.env.RELEASE_VERSION.replace(/^v/, "");
-            if (!/^\\d+\\.\\d+\\.\\d+$/.test(version)) {
+            if (!/^\d+\.\d+\.\d+$/.test(version)) {
               core.setFailed("Version must use MAJOR.MINOR.PATCH, for example 0.1.0.");
               return;
             }
