@@ -1,6 +1,7 @@
 name: Build Oreboot boot media
 
 on:
+  pull_request:
   push:
     tags:
       - "v*"
