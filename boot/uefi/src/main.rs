@@ -13,7 +13,6 @@ type EfiHandle = *mut core::ffi::c_void;
 
 const EFI_SUCCESS: EfiStatus = 0;
 const EFI_INVALID_PARAMETER: EfiStatus = 2;
-const EFI_BUFFER_TOO_SMALL: EfiStatus = 5;
 const MEMORY_MAP_BYTES: usize = 64 * 1024;
 
 #[repr(C)]
@@ -40,7 +39,7 @@ struct EfiBootServices {
 }
 
 #[repr(C)]
-struct EfiSystemTable {
+pub struct EfiSystemTable {
     header: EfiTableHeader,
     firmware_vendor: *mut u16,
     firmware_revision: u32,
@@ -89,7 +88,7 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut EfiSystemTa
             )
         };
         if status != EFI_SUCCESS {
-            return if status == EFI_BUFFER_TOO_SMALL { status } else { status };
+            return status;
         }
 
         let boot_info = BootInfo {
