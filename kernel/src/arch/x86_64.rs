@@ -22,13 +22,10 @@ pub struct CpuInfo {
 pub fn detect() -> CpuInfo {
     // SAFETY: CPUID is available on all x86-64 CPUs.
     let basic = unsafe { core::arch::x86_64::__cpuid(0) };
-    let vendor_bytes = [
-        basic.ebx.to_le_bytes(),
-        basic.edx.to_le_bytes(),
-        basic.ecx.to_le_bytes(),
-    ].concat();
     let mut vendor_id = [0u8; 12];
-    vendor_id.copy_from_slice(&vendor_bytes);
+    vendor_id[0..4].copy_from_slice(&basic.ebx.to_le_bytes());
+    vendor_id[4..8].copy_from_slice(&basic.edx.to_le_bytes());
+    vendor_id[8..12].copy_from_slice(&basic.ecx.to_le_bytes());
     let vendor = match &vendor_id {
         b"AuthenticAMD" => Vendor::Amd,
         b"GenuineIntel" => Vendor::Intel,
