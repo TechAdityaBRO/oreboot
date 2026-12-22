@@ -126,7 +126,7 @@ mod tests {
     #[test]
     fn recognizes_minimal_elf64_header() {
         let mut bytes = [0u8; 64];
-        bytes[0..4].copy_from_slice(b"\\x7FELF");
+        bytes[0..4].copy_from_slice(b"\x7FELF");
         bytes[4] = 2;
         bytes[5] = 1;
         bytes[6] = 1;
@@ -144,7 +144,7 @@ mod tests {
         let mut bytes = [0u8; 0x108];
         bytes[0..2].copy_from_slice(b"MZ");
         bytes[0x3c..0x40].copy_from_slice(&0x80u32.to_le_bytes());
-        bytes[0x80..0x84].copy_from_slice(b"PE\\0\\0");
+        bytes[0x80..0x84].copy_from_slice(b"PE\0\0");
         bytes[0x84..0x86].copy_from_slice(&0x8664u16.to_le_bytes());
         bytes[0x94..0x96].copy_from_slice(&0x70u16.to_le_bytes());
         bytes[0x98..0x9a].copy_from_slice(&0x020bu16.to_le_bytes());
@@ -158,7 +158,7 @@ mod tests {
     #[test]
     fn recognizes_minimal_macho64_header() {
         let mut bytes = [0u8; 32];
-        bytes[0..4].copy_from_slice(b"\\xCF\\xFA\\xED\\xFE");
+        bytes[0..4].copy_from_slice(b"\xCF\xFA\xED\xFE");
         bytes[4..8].copy_from_slice(&0x01000007u32.to_le_bytes());
         let parsed = inspect(&bytes).unwrap();
         assert_eq!(parsed.format, ExecutableFormat::MachO64);
