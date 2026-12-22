@@ -2,52 +2,136 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101326"><title>Oreboot Desktop Preview</title>
+<meta name="theme-color" content="#f4f5f9">
+<title>Oreboot — Desktop Preview</title>
 <style>
-:root{color-scheme:dark;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;--ink:#f5f2ff;--muted:#aaa9c5;--panel:#191b35;--line:#42436b;--accent:#b8ff5c;--pink:#ff79c6}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow:hidden;color:var(--ink);background:#101326}
-.desktop{position:relative;min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 72% 32%,#3b2d70 0,transparent 37%),radial-gradient(ellipse at 23% 80%,#164c58 0,transparent 40%),linear-gradient(135deg,#11152d,#20183c 58%,#101326)}
-.desktop:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(transparent,#000)}
-.top{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#101326c9;border-bottom:1px solid #ffffff19;position:relative;z-index:4;font-size:12px}
-.brand{color:var(--accent);font-weight:900;letter-spacing:2px}.top-right{display:flex;gap:18px;color:var(--muted)}
-.desktop-label{position:absolute;left:7vw;top:13vh;pointer-events:none}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:3px}.desktop-label h1{font-size:clamp(42px,8vw,100px);line-height:.9;margin:14px 0;letter-spacing:-7px;text-shadow:5px 5px #0005}.desktop-label p{color:#c9c7e3;max-width:340px;line-height:1.6;font-size:13px}
-.icons{position:absolute;top:70px;left:20px;display:grid;gap:18px;z-index:2}.app-icon{width:78px;border:1px solid transparent;background:transparent;color:var(--ink);font:inherit;cursor:pointer;padding:8px 4px;border-radius:8px}.app-icon:hover,.app-icon:focus-visible{background:#ffffff18;border-color:#ffffff38;outline:none}.glyph{width:42px;height:38px;margin:0 auto 7px;display:grid;place-items:center;background:#272b4e;border:1px solid #6a6b9c;border-radius:7px;color:var(--accent);font-size:19px;box-shadow:3px 3px #0005}.app-icon span:last-child{font-size:10px}
-.taskbar{position:absolute;z-index:5;bottom:14px;left:50%;transform:translateX(-50%);height:58px;padding:8px 12px;display:flex;align-items:center;gap:8px;background:#15172bdc;border:1px solid #ffffff30;border-radius:12px;box-shadow:0 12px 40px #0007;backdrop-filter:blur(14px)}
-.taskbar button,.window button,.launcher button{font:inherit;color:var(--ink);cursor:pointer;border:1px solid #ffffff20;background:#292b4b;border-radius:6px;padding:8px 11px}.taskbar button:hover,.window button:hover,.launcher button:hover{border-color:var(--accent);color:var(--accent)}.start{background:var(--accent)!important;color:#161927!important;font-weight:900;font-size:17px!important}
-.window{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-45%);width:min(620px,calc(100vw - 34px));min-height:310px;background:#17192df2;border:1px solid #7777a5;border-radius:9px;box-shadow:0 22px 70px #0009;overflow:hidden}.window[hidden],.launcher[hidden]{display:none}.titlebar{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 14px;background:#292b4b;border-bottom:1px solid #ffffff20;cursor:move;touch-action:none}.titlebar strong{font-size:12px;letter-spacing:1px}.controls{display:flex;gap:6px}.controls button{padding:4px 9px}.controls .close{background:#713451}.content{padding:22px}.content h2{margin:0 0 10px;font-size:23px}.content p{color:var(--muted);font-size:13px;line-height:1.6}.tile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:18px}.tile{padding:15px;background:#222542;border:1px solid #45476e;border-radius:7px}.tile b{display:block;color:var(--accent);font-size:12px;margin-bottom:8px}.tile small{color:var(--muted);line-height:1.5}.launcher{position:absolute;z-index:6;bottom:84px;left:50%;transform:translateX(-50%);width:min(330px,calc(100vw - 30px));padding:15px;background:#17192df5;border:1px solid #7777a5;border-radius:10px;box-shadow:0 15px 55px #0009}.launcher h3{margin:4px 4px 12px;color:var(--accent)}.launcher button{display:block;width:100%;text-align:left;margin:6px 0}.status{position:absolute;right:22px;bottom:100px;color:#b9b8d1;font-size:10px;letter-spacing:1px}
-@media(max-width:520px){.desktop-label{left:25px;top:32vh}.desktop-label h1{letter-spacing:-3px}.icons{left:8px;top:55px;display:flex;gap:2px}.app-icon{width:68px}.top-right{gap:8px}.status{display:none}.window{top:55%}}
+:root{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:#202331;background:#dce1eb;font-synthesis:none;--accent:#6750a4;--accent-soft:#e9e1fa;--surface:#fbfaff;--surface-2:#f1eff7;--surface-3:#e8e5ef;--outline:#d9d5e2;--muted:#666778;--shadow:0 18px 55px #20243a24}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow:hidden}button,input{font:inherit}button{cursor:pointer}
+.wallpaper{height:100vh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 72% 37%,#b5c9f5 0,transparent 38%),radial-gradient(ellipse at 23% 78%,#c8b7ee 0,transparent 40%),linear-gradient(135deg,#dce8fa,#eee8f7 55%,#d7e4f4)}
+.wallpaper:before{content:"";position:absolute;width:72vw;height:72vw;max-width:900px;max-height:900px;left:50%;top:48%;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 210deg at 50% 50%,#ffffff00,#ffffff9c,#a5b8e655,#ffffff00 65%);filter:blur(30px);opacity:.75}
+.desktop-icons{position:absolute;z-index:1;left:18px;top:18px;display:grid;gap:10px}
+.desk-icon{width:82px;padding:9px 4px;border:1px solid transparent;border-radius:10px;background:transparent;color:#283047;text-align:center;font-size:12px;text-shadow:0 1px 5px #fff8}
+.desk-icon:hover,.desk-icon:focus-visible{background:#ffffff70;border-color:#ffffffa8;outline:none}
+.desk-icon .ico{display:grid;place-items:center;margin:0 auto 6px;width:42px;height:42px;border-radius:13px;background:#ffffffbd;box-shadow:0 3px 12px #3d45601a;color:var(--accent);font-size:22px}
+.topbar{position:absolute;z-index:5;top:12px;left:50%;transform:translateX(-50%);height:36px;padding:0 14px;display:flex;align-items:center;gap:12px;border:1px solid #ffffffb5;border-radius:12px;background:#f9f8fbd9;backdrop-filter:blur(24px);box-shadow:0 4px 18px #29324a12;font-size:12px;color:#4c4e5e}
+.wordmark{font-weight:750;letter-spacing:.2px;color:#343044}.wordmark b{color:var(--accent);font-size:15px;margin-right:5px}.top-sep{width:1px;height:16px;background:#d9d5e2}
+.widget{position:absolute;right:30px;top:28px;width:260px;padding:18px;border-radius:18px;background:#ffffff91;border:1px solid #ffffffb8;backdrop-filter:blur(18px);box-shadow:0 8px 28px #35405a12;color:#343747}
+.widget .date{font-size:12px;color:var(--muted)}.widget .time{font-size:34px;font-weight:650;letter-spacing:-1.5px;margin:6px 0}.widget .weather{font-size:12px;color:#55596c}
+.dock-wrap{position:absolute;z-index:8;bottom:14px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 20px)}
+.dock{height:62px;padding:8px 12px;display:flex;align-items:center;gap:7px;border-radius:19px;background:#f8f7fbe8;border:1px solid #ffffffd9;backdrop-filter:blur(28px);box-shadow:0 8px 30px #29324a20}
+.dock button{position:relative;width:44px;height:44px;border:0;border-radius:13px;background:transparent;color:#434457;font-size:20px;transition:background .15s,transform .15s}
+.dock button:hover{background:#e9e5f2;transform:translateY(-2px)}.dock button.active:after{content:"";position:absolute;bottom:2px;left:19px;width:6px;height:4px;border-radius:4px;background:var(--accent)}
+.dock .start{background:var(--accent-soft);color:var(--accent);font-weight:700}.dock .start:hover{background:#ded3f4}
+.dock .tray{width:auto;padding:0 10px;font-size:11px;line-height:1.35;border-left:1px solid var(--outline);border-radius:0;margin-left:4px}
+.panel{position:absolute;z-index:10;display:none;background:#fbfaffed;border:1px solid #ffffffd9;border-radius:22px;box-shadow:var(--shadow);backdrop-filter:blur(30px);color:#292b39}
+.panel.show{display:block;animation:rise .16s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.start-panel{width:min(610px,calc(100vw - 24px));height:min(650px,calc(100vh - 110px));left:50%;bottom:88px;transform:translateX(-50%);padding:24px;overflow:auto}
+.start-panel.show{animation:riseStart .16s ease-out}@keyframes riseStart{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.search{height:42px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #c9c5d3;border-radius:12px;background:#fff;color:#727184}
+.search input{width:100%;border:0;outline:0;background:transparent;color:#272938;font-size:13px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px;font-size:13px;font-weight:700}
+.text-btn{border:1px solid var(--outline);background:#fff;border-radius:8px;padding:7px 11px;font-size:11px;color:#4e4b5b}
+.pinned{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pin{border:0;background:transparent;border-radius:12px;padding:12px 4px;color:#3e4050;font-size:11px}.pin:hover{background:#eeebf4}
+.pin i{display:grid;place-items:center;margin:0 auto 8px;width:40px;height:40px;border-radius:13px;background:#ece8f6;color:var(--accent);font-style:normal;font-size:19px}
+.recent{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.recent button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:11px;border-radius:10px;color:#444657;font-size:11px}.recent button:hover{background:#efedf5}
+.user-row{display:flex;justify-content:space-between;align-items:center;margin:20px -24px -24px;padding:15px 24px;background:#f0eef5;border-radius:0 0 22px 22px;font-size:12px}
+.quick-panel{right:20px;bottom:88px;width:320px;padding:18px}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick{display:flex;align-items:center;gap:9px;padding:13px;border:0;border-radius:13px;background:#eeeaf6;color:#494458;text-align:left;font-size:12px}.quick.on{background:var(--accent);color:white}.brightness{width:100%;margin:18px 0 6px;accent-color:var(--accent)}
+.window{position:absolute;z-index:4;display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,calc(100vw - 34px));height:min(540px,calc(100vh - 130px));background:var(--surface);border:1px solid #ffffff;border-radius:17px;box-shadow:0 24px 75px #1c23402b;overflow:hidden;resize:both;min-width:310px;min-height:250px}
+.window.open{display:flex;flex-direction:column}.winbar{height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 17px;background:#f4f2f8;border-bottom:1px solid #e7e3ed;cursor:move;touch-action:none}
+.win-title{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:650;color:#454354}.win-actions{display:flex;gap:5px}.win-actions button{width:32px;height:30px;border:0;border-radius:8px;background:transparent;color:#5a5969}.win-actions button:hover{background:#e7e3ed}.win-actions .close:hover{background:#d94d61;color:white}
+.winbody{flex:1;min-height:0;display:flex}.sidebar{width:178px;flex-shrink:0;padding:16px 10px;border-right:1px solid #ebe8f0;background:#f8f7fa}.side-item{width:100%;padding:10px;border:0;border-radius:9px;background:transparent;text-align:left;color:#565667;font-size:12px}.side-item.sel,.side-item:hover{background:#ece8f5;color:var(--accent)}
+.mainpane{flex:1;min-width:0;padding:22px;overflow:auto}.mainpane h2{margin:0 0 6px;font-size:21px;font-weight:650;letter-spacing:-.4px}.sub{margin:0 0 20px;color:#777586;font-size:12px}
+.file-toolbar{display:flex;gap:8px;margin-bottom:18px}.pill{padding:8px 12px;border:1px solid #ded9e7;border-radius:9px;background:white;color:#535365;font-size:11px}.pill.primary{background:var(--accent);border-color:var(--accent);color:white}
+.file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.file-card{padding:15px 10px;border:1px solid #ebe8f0;border-radius:13px;background:white;text-align:center;color:#4b4b5c;font-size:11px}.file-card:hover{border-color:#b9acd9;background:#faf8ff}.file-card i{display:block;font-style:normal;font-size:26px;margin-bottom:9px;color:var(--accent)}
+.setting-list{display:grid;gap:10px}.setting{display:flex;align-items:center;justify-content:space-between;padding:14px;border:1px solid #e9e5ee;border-radius:12px;background:white;font-size:12px}.setting small{display:block;color:#858393;margin-top:4px}.switch{width:36px;height:21px;border:0;border-radius:20px;background:#c9c6d1;padding:3px}.switch:after{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white;transition:transform .15s}.switch.on{background:var(--accent)}.switch.on:after{transform:translateX(15px)}
+.terminal{height:100%;background:#171923;color:#d9d7e7;padding:18px;font:12px/1.7 ui-monospace,monospace}.terminal .prompt{color:#b7e3a2}.terminal input{width:70%;border:0;outline:0;background:transparent;color:white;font:inherit}
+.notepad{width:100%;height:100%;resize:none;border:0;outline:0;padding:22px;background:#fff;color:#333;font:14px/1.6 ui-monospace,monospace}
+.toast{position:absolute;z-index:20;right:20px;bottom:90px;display:none;padding:12px 16px;border:1px solid #fff;border-radius:12px;background:#fbfaffed;box-shadow:var(--shadow);font-size:12px;color:#444}.toast.show{display:block}
+@media(max-width:650px){.widget{right:14px;top:62px;width:205px;padding:12px}.desktop-icons{top:12px;left:8px;gap:2px}.desk-icon{width:68px}.topbar{left:12px;transform:none}.topbar .top-extra{display:none}.pinned{grid-template-columns:repeat(3,1fr)}.start-panel{padding:16px}.user-row{margin:18px -16px -16px;padding:14px 16px}.sidebar{width:116px}.mainpane{padding:15px}.quick-panel{right:10px}.window{top:48%;height:min(560px,calc(100vh - 115px))}}
+@media(max-width:420px){.widget{width:170px}.widget .time{font-size:27px}.dock{gap:2px;padding:7px}.dock button{width:38px}.dock .tray{padding:0 5px}.recent{grid-template-columns:1fr}.sidebar{width:95px;padding:10px 5px}.side-item{font-size:10px;padding:9px 6px}}
 </style></head>
-<body><main class="desktop" id="desktop">
-<header class="top"><div class="brand">◈ OREBOOT</div><div class="top-right"><span>WORKSPACE 01</span><span id="clock">--:--</span><span>● ONLINE</span></div></header>
-<section class="desktop-label"><div class="eyebrow">NEXT-GEN / PERSONAL COMPUTING</div><h1>ORE<br>BOOT<span style="color:var(--accent)">_</span></h1><p>A fresh workspace for building, exploring, and creating. This is the interactive desktop preview.</p></section>
-<nav class="icons" aria-label="Desktop apps">
-<button class="app-icon" data-open="files"><span class="glyph">▤</span><span>Files</span></button>
-<button class="app-icon" data-open="terminal"><span class="glyph">›_</span><span>Terminal</span></button>
-<button class="app-icon" data-open="settings"><span class="glyph">⚙</span><span>Settings</span></button>
-</nav>
-<section class="window" id="app-window" role="dialog" aria-label="Application window" hidden>
-<div class="titlebar" id="drag-handle"><strong id="window-title">FILES</strong><div class="controls"><button id="minimize" aria-label="Minimize">—</button><button id="close" class="close" aria-label="Close">×</button></div></div>
-<div class="content" id="window-content"></div></section>
-<section class="launcher" id="launcher" hidden><h3>◈ LAUNCHER</h3><button data-open="files">▤　File Explorer</button><button data-open="terminal">›_　Terminal</button><button data-open="settings">⚙　Settings</button></section>
-<div class="status">PIXEL DESKTOP // PREVIEW BUILD 0.1</div>
-<footer class="taskbar"><button class="start" id="start" aria-label="Open launcher">◈</button><button data-open="files">▤</button><button data-open="terminal">›_</button><button data-open="settings">⚙</button></footer>
+<body>
+<main class="wallpaper" id="desktop">
+  <header class="topbar"><span class="wordmark"><b>◈</b> oreboot</span><span class="top-sep"></span><span>Desktop</span><span class="top-extra" style="color:#858393">Preview 0.2</span></header>
+  <nav class="desktop-icons" aria-label="Desktop shortcuts">
+    <button class="desk-icon" data-app="files"><span class="ico">▰</span>Home</button>
+    <button class="desk-icon" data-app="notepad"><span class="ico">▤</span>Notes</button>
+    <button class="desk-icon" data-app="terminal"><span class="ico">›_</span>Terminal</button>
+  </nav>
+  <aside class="widget"><div class="date" id="long-date">TODAY</div><div class="time" id="big-clock">--:--</div><div class="weather">Your workspace, ready when you are.</div></aside>
+
+  <section class="panel start-panel" id="start-panel" aria-label="Start menu">
+    <label class="search">⌕ <input id="app-search" placeholder="Search apps, files and settings…" autocomplete="off"></label>
+    <div class="panel-heading"><span>Pinned</span><button class="text-btn" id="all-apps">All apps　›</button></div>
+    <div class="pinned" id="pinned">
+      <button class="pin" data-app="files"><i>▰</i>File Explorer</button>
+      <button class="pin" data-app="settings"><i>⚙</i>Settings</button>
+      <button class="pin" data-app="terminal"><i>›_</i>Terminal</button>
+      <button class="pin" data-app="notepad"><i>▤</i>Notepad</button>
+      <button class="pin" data-app="about"><i>◈</i>About</button>
+    </div>
+    <div class="panel-heading"><span>Recommended</span><button class="text-btn" id="recent-more">More</button></div>
+    <div class="recent">
+      <button data-app="notepad"><span>📄</span><span>Welcome note<br><small style="color:#888">Recently opened</small></span></button>
+      <button data-app="files"><span>📁</span><span>Oreboot Projects<br><small style="color:#888">Workspace</small></span></button>
+    </div>
+    <div class="user-row"><span>◉　Aditya's workspace</span><button class="text-btn" id="power">⏻　Power</button></div>
+  </section>
+
+  <section class="panel quick-panel" id="quick-panel" aria-label="Quick settings">
+    <div class="panel-heading" style="margin-top:0"><span>Quick settings</span><span style="font-size:10px;color:#888">OREBOOT</span></div>
+    <div class="quick-grid">
+      <button class="quick on">◉　Wi-Fi</button><button class="quick on">⌁　Bluetooth</button>
+      <button class="quick">◐　Night light</button><button class="quick on">⌑　Focus</button>
+    </div>
+    <input class="brightness" type="range" min="25" max="100" value="85" aria-label="Brightness">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#777"><span>Brightness</span><span>85%</span></div>
+    <button class="text-btn" style="width:100%;margin-top:14px" data-app="settings">Open Settings　↗</button>
+  </section>
+
+  <section class="window" id="app-window" role="dialog" aria-label="Application window">
+    <header class="winbar" id="drag-handle"><div class="win-title"><span id="win-icon">▰</span><span id="win-title">File Explorer</span></div><div class="win-actions"><button id="minimize" aria-label="Minimize">—</button><button id="maximize" aria-label="Maximize">□</button><button class="close" id="close" aria-label="Close">×</button></div></header>
+    <div class="winbody" id="winbody"></div>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+
+  <footer class="dock-wrap"><nav class="dock" aria-label="Taskbar">
+    <button class="start" id="start-button" aria-label="Start menu">◈</button>
+    <button data-app="search" aria-label="Search">⌕</button><button data-app="files" aria-label="File Explorer">▰</button><button data-app="terminal" aria-label="Terminal">›_</button><button data-app="notepad" aria-label="Notepad">▤</button><button data-app="settings" aria-label="Settings">⚙</button>
+    <button class="tray" id="quick-button" aria-label="Quick settings">⌃　◉　◖<br><span id="tray-time">--:--</span></button>
+  </nav></footer>
 </main>
 <script>
+const $=s=>document.querySelector(s), panelStart=$('#start-panel'),panelQuick=$('#quick-panel'),win=$('#app-window'),body=$('#winbody'),toast=$('#toast');
 const apps={
- files:{title:"FILE EXPLORER",body:'<h2>Your workspace</h2><p>Browse the places where your Oreboot projects live.</p><div class="tile-grid"><div class="tile"><b>▣ PROJECTS</b><small>Source code and builds</small></div><div class="tile"><b>▧ DOCUMENTS</b><small>Notes and specifications</small></div><div class="tile"><b>◇ SYSTEM</b><small>Core desktop components</small></div></div>'},
- terminal:{title:"OREBOOT TERMINAL",body:'<h2>Terminal preview</h2><p style="color:var(--accent)">aditya@oreboot:~$</p><p>Welcome to Oreboot. Native command execution is not connected in this visual prototype.</p><div class="tile"><b>AVAILABLE DEMO COMMANDS</b><small>help　 version　 clear</small></div>'},
- settings:{title:"SYSTEM SETTINGS",body:'<h2>Personalize</h2><p>Desktop appearance and workspace status.</p><div class="tile-grid"><div class="tile"><b>THEME</b><small>Midnight Pixel</small></div><div class="tile"><b>ACCENT</b><small>Electric lime</small></div><div class="tile"><b>VERSION</b><small>Preview 0.1</small></div></div>'}
+ files:{title:'File Explorer',icon:'▰',view:'<aside class="sidebar"><button class="side-item sel">⌂　Home</button><button class="side-item">▣　Desktop</button><button class="side-item">▤　Documents</button><button class="side-item">▧　Downloads</button><button class="side-item">◇　This PC</button></aside><section class="mainpane"><h2>Home</h2><p class="sub">Quick access to your workspace</p><div class="file-toolbar"><button class="pill primary">＋ New</button><button class="pill">Sort</button><button class="pill">View</button></div><div class="file-grid"><button class="file-card"><i>📁</i>Projects</button><button class="file-card"><i>📁</i>Documents</button><button class="file-card"><i>📁</i>Downloads</button><button class="file-card"><i>📁</i>Pictures</button><button class="file-card"><i>📁</i>Desktop</button><button class="file-card"><i>💾</i>System</button></div></section>'},
+ settings:{title:'Settings',icon:'⚙',view:'<aside class="sidebar"><button class="side-item sel">⚙　System</button><button class="side-item">◐　Personalization</button><button class="side-item">⌁　Network</button><button class="side-item">♿　Accessibility</button><button class="side-item">ⓘ　About</button></aside><section class="mainpane"><h2>System</h2><p class="sub">Manage your Oreboot experience</p><div class="setting-list"><div class="setting"><span>Display<small>Brightness, scale and layout</small></span><b>›</b></div><div class="setting"><span>Sound<small>Output and input devices</small></span><b>›</b></div><div class="setting"><span>Notifications<small>Choose what can alert you</small></span><b>›</b></div><div class="setting"><span>Personalization<small>Colors, themes and taskbar</small></span><button class="switch on" id="theme-switch" aria-label="Toggle light theme"></button></div><div class="setting"><span>About Oreboot<small>Preview build 0.2 · x86_64</small></span><b>›</b></div></div></section>'},
+ terminal:{title:'Terminal',icon:'›_',view:'<div class="terminal" style="width:100%"><div>Oreboot Terminal Preview [Version 0.2]</div><div>(c) Oreboot Project. All rights reserved.</div><br><div class="prompt">aditya@oreboot:~$ <span style="color:#ddd">help</span></div><div>Available demo commands: help, version, clear, date</div><div class="prompt" style="margin-top:12px">aditya@oreboot:~$ <input id="term-input" aria-label="Terminal command" placeholder="Type a demo command…" autocomplete="off"></div><div id="term-output"></div></div>'},
+ notepad:{title:'Notepad',icon:'▤',view:'<textarea class="notepad" aria-label="Notepad content" placeholder="Start writing…">Welcome to Oreboot.
+
+A fresh workspace for building, exploring, and creating.
+
+This is a desktop UI prototype. Native system services are still under development.</textarea>'},
+ about:{title:'About Oreboot',icon:'◈',view:'<section class="mainpane" style="width:100%"><h2>Meet Oreboot</h2><p class="sub">An independent operating system project.</p><div class="setting-list"><div class="setting"><span>Edition<small>Oreboot Desktop Preview</small></span><b>0.2</b></div><div class="setting"><span>Architecture<small>Target platform</small></span><b>x86_64</b></div><div class="setting"><span>Desktop design<small>Material-inspired surfaces + Fluent interaction patterns</small></span><b>◈</b></div></div></section>'}
 };
-const win=document.querySelector('#app-window'),title=document.querySelector('#window-title'),content=document.querySelector('#window-content'),launcher=document.querySelector('#launcher');
-function openApp(name){const app=apps[name];if(!app)return;title.textContent=app.title;content.innerHTML=app.body;win.hidden=false;launcher.hidden=true;win.style.zIndex=3}
-document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.open)));
-document.querySelector('#start').addEventListener('click',()=>launcher.hidden=!launcher.hidden);
-document.querySelector('#close').addEventListener('click',()=>win.hidden=true);
-document.querySelector('#minimize').addEventListener('click',()=>win.hidden=true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){launcher.hidden=true;win.hidden=true}});
-function tick(){document.querySelector('#clock').textContent=new Intl.DateTimeFormat([], {hour:'2-digit',minute:'2-digit'}).format(new Date())}tick();setInterval(tick,15000);
-const handle=document.querySelector('#drag-handle');let drag=null;
-handle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=win.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};handle.setPointerCapture(e.pointerId)});
-handle.addEventListener('pointermove',e=>{if(!drag)return;win.style.transform='none';win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-drag.x))+'px';win.style.top=Math.max(42,Math.min(innerHeight-win.offsetHeight-75,e.clientY-drag.y))+'px'});
-handle.addEventListener('pointerup',()=>drag=null);handle.addEventListener('pointercancel',()=>drag=null);
+function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(notify.t);notify.t=setTimeout(()=>toast.classList.remove('show'),2400)}
+function closePanels(){panelStart.classList.remove('show');panelQuick.classList.remove('show')}
+function openApp(name){if(name==='search'){panelStart.classList.add('show');$('#app-search').focus();return}const a=apps[name];if(!a)return;$('#win-title').textContent=a.title;$('#win-icon').textContent=a.icon;body.innerHTML=a.view;win.classList.add('open');closePanels();document.querySelectorAll('.dock [data-app]').forEach(b=>b.classList.toggle('active',b.dataset.app===name));if(name==='terminal'){$('#term-input').focus();$('#term-input').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.value.trim();let out='';if(v==='help')out='Commands: help, version, clear, date';else if(v==='version')out='Oreboot preview 0.2';else if(v==='date')out=new Date().toString();else if(v==='clear'){$('#term-output').textContent='';e.target.value='';return}else out='Command not available in this preview.';$('#term-output').textContent+='\n'+out;e.target.value=''}})}if(name==='settings'){$('#theme-switch').addEventListener('click',e=>{e.currentTarget.classList.toggle('on');notify('Theme preference preview toggled')})}}
+document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.app)));
+$('#start-button').addEventListener('click',()=>{panelQuick.classList.remove('show');panelStart.classList.toggle('show');if(panelStart.classList.contains('show'))$('#app-search').focus()});
+$('#quick-button').addEventListener('click',()=>{panelStart.classList.remove('show');panelQuick.classList.toggle('show')});
+$('#close').addEventListener('click',()=>{win.classList.remove('open');document.querySelectorAll('.dock button').forEach(b=>b.classList.remove('active'))});
+$('#minimize').addEventListener('click',()=>win.classList.remove('open'));
+let maximized=false;$('#maximize').addEventListener('click',()=>{maximized=!maximized;win.style.left=maximized?'12px':'50%';win.style.top=maximized?'54px':'50%';win.style.width=maximized?'calc(100vw - 24px)':'min(820px, calc(100vw - 34px))';win.style.height=maximized?'calc(100vh - 138px)':'min(540px, calc(100vh - 130px))';win.style.transform=maximized?'none':'translate(-50%,-50%)'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();win.classList.remove('open')}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();panelStart.classList.add('show');$('#app-search').focus()}});
+$('#app-search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#pinned [data-app]').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?'':'none')});
+$('#all-apps').addEventListener('click',()=>{$('#app-search').value='';$('#app-search').focus();notify('All installed preview apps are shown above')});
+$('#recent-more').addEventListener('click',()=>notify('You are viewing the latest workspace items'));
+$('#power').addEventListener('click',()=>notify('Power controls will be connected to the native system service later'));
+document.querySelectorAll('.quick').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')));
+$('.brightness').addEventListener('input',e=>e.target.nextElementSibling.lastElementChild.textContent=e.target.value+'%');
+function clock(){const now=new Date();$('#big-clock').textContent=new Intl.DateTimeFormat([],{hour:'2-digit',minute:'2-digit'}).format(now);$('#tray-time').textContent=$('#big-clock').textContent;$('#long-date').textContent=new Intl.DateTimeFormat([],{weekday:'long',month:'long',day:'numeric'}).format(now)}clock();setInterval(clock,15000);
+const handle=$('#drag-handle');let drag=null;handle.addEventListener('pointerdown',e=>{if(e.target.closest('button')||maximized)return;const r=win.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};handle.setPointerCapture(e.pointerId)});handle.addEventListener('pointermove',e=>{if(!drag)return;win.style.transform='none';win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-drag.x))+'px';win.style.top=Math.max(0,Math.min(innerHeight-win.offsetHeight-80,e.clientY-drag.y))+'px'});handle.addEventListener('pointerup',()=>drag=null);handle.addEventListener('pointercancel',()=>drag=null);
 </script></body></html>
