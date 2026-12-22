@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["kernel", "compat/loader-core", "compat/pglove-abi", "boot/uefi"]
+exclude = ["terminal"]
 
 [workspace.package]
 version = "0.1.0"
