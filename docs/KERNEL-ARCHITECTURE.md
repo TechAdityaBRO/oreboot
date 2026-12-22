@@ -1,39 +1,28 @@
-# Kernel architecture
+# Kernel foundation and next milestones
 
-Oreboot uses a small Rust `no_std` kernel with explicit subsystem boundaries.
-This follows general engineering lessons from Linux's modular subsystem
-organization and XNU's separation of architecture, bootstrap, drivers,
-syscalls and policy. It does not copy their implementation code.
+## Current implemented pieces
 
-## Current source boundaries
+- A Rust `no_std` kernel interface crate retained for early bring-up.
+- A minimal UEFI application that prints a firmware-entry banner.
+- C kernel ABI version and memory-region validation helpers, with host-side tests.
+- Zig memory-region and desktop rectangle utility prototypes.
+- A small x86_64 halt routine that is not linked into the boot path.
 
-- `arch`: CPU and platform-specific details.
-- `memory`: physical/virtual address and page-region types.
-- `process`: process identity, address-space identity and lifecycle model.
-- `driver`: device descriptors and device classes.
-- `fs`: filesystem-facing handle and node types.
-- `syscall`: versioned syscall identifiers.
+## Boot milestone still missing
 
-These are interface foundations only. There is no boot entry, allocator,
-page-table manager, interrupt handler, scheduler, VFS, driver manager or
-syscall dispatcher yet.
+Oreboot is **not yet a bootable OS**. The UEFI application currently does not obtain the firmware memory map, call `ExitBootServices`, load a kernel image, establish a kernel entry contract, or transfer control to a kernel.
 
-## Design rules
+The next boot milestone is a reproducible UEFI-to-kernel handoff with a versioned boot-information structure containing at least the memory map and framebuffer/console information. The kernel must validate all handoff data before using it.
 
-1. Keep architecture-specific code behind narrow interfaces.
-2. Keep device access in kernel drivers or isolated services.
-3. Treat userspace pointers as untrusted and validate them at syscall entry.
-4. Use stable IDs and versioned interfaces at process and syscall boundaries.
-5. Avoid allocation in early boot paths until an allocator is initialized.
-6. Test invalid inputs and failure paths as well as normal behavior.
-7. Do not mark a subsystem complete until implementation and test evidence
-   exist.
+## Development order
 
-## Near-term sequence
+1. Keep CI green for host-side C, Rust, and Zig prototypes.
+2. Define the UEFI loader/kernel handoff ABI and memory ownership rules.
+3. Load a freestanding kernel image from the EFI System Partition.
+4. Exit UEFI boot services safely and transfer control to the kernel.
+5. Add serial diagnostics and a QEMU boot smoke test.
+6. Add physical memory management, paging, interrupts, and a timer.
+7. Add scheduler, user-mode transition, syscall boundary, and drivers.
+8. Only then begin a native terminal and graphical desktop runtime.
 
-1. UEFI boot protocol and reproducible QEMU boot.
-2. Serial diagnostics and memory-map handoff.
-3. Physical page allocator and x86_64 page-table management.
-4. Exceptions, interrupt controllers and timer.
-5. Scheduler, process isolation and kernel/user transition.
-6. Versioned syscall dispatch, VFS and device model.
+No stage should be marked complete without automated tests or a reproducible manual verification procedure.
