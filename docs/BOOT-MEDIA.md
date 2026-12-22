@@ -12,18 +12,22 @@ For a tagged release, GitHub Releases receives:
 - `SHA256SUMS`: checksums for the published media and build information.
 - `BUILD-INFO.txt`: target, source commit, and scope.
 
-Manual runs upload the same files as a workflow artifact but do not publish a release.
+## Publish a release
 
-## Create a release
+After the workflow is merged and its checks are green, open Actions → Build Oreboot boot
+media → Run workflow and enter a new version such as 0.1.0 (without the v prefix).
+The workflow builds the images, creates the v0.1.0 tag at the selected commit, and
+publishes a GitHub Release with the assets. It refuses to overwrite a tag that points
+to a different commit.
 
-After the workflow is merged and its checks are green:
+You can also push a tag manually:
 
 ```sh
 git tag -a v0.1.0 -m "Oreboot v0.1.0"
 git push origin v0.1.0
 ```
 
-The tag push triggers the build and release upload. Use a new version tag for each release.
+A manual tag push triggers the same build and release upload.
 
 ## Important current limitation
 
