@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["kernel", "compat/loader-core"]
+members = ["kernel", "compat/loader-core", "boot/uefi"]
 
 [workspace.package]
 version = "0.1.0"

@@ -25,6 +25,7 @@ Compatibility is a long-term goal, not a current feature. Recognizing an executa
 
 ```text
 oreboot/
+├── boot/uefi/             # x86_64 UEFI application entry point
 ├── compat/loader-core/    # bounded executable-header inspection
 ├── desktop/               # C3 userspace desktop foundation
 ├── docs/
@@ -34,11 +35,19 @@ oreboot/
 
 ## Development
 
-Install the bare-metal target:
+Install the required Rust targets:
 
 ```sh
-rustup target add x86_64-unknown-none
+rustup target add x86_64-unknown-none x86_64-unknown-uefi
 ```
+
+Check the UEFI entry-point crate:
+
+```sh
+cargo check -p oreboot-uefi --target x86_64-unknown-uefi
+```
+
+The UEFI application is an initial firmware-entry proof, not yet a complete bootloader or kernel handoff.
 
 Check the Rust workspace:
 

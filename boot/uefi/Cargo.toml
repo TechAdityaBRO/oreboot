@@ -1,0 +1,9 @@
+[package]
+name = "oreboot-uefi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "oreboot-uefi"
+path = "src/main.rs"

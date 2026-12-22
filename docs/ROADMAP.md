@@ -11,8 +11,10 @@ Oreboot is experimental. Each milestone should be independently reviewable and t
 - [ ] Add formatting, lint and build checks in CI.
 
 ## Phase 1 — bootable kernel
-- [ ] Select and pin a UEFI boot protocol/bootloader.
-- [ ] Add a linker script and kernel image build.
+- [x] Choose native x86_64 UEFI application entry as the initial boot path.
+- [x] Add a minimal UEFI firmware entry-point crate.
+- [ ] Define the UEFI-to-kernel boot information contract.
+- [ ] Add kernel image build and UEFI LoadImage/StartImage or handoff path.
 - [ ] Enter the kernel in a known CPU state.
 - [ ] Print a boot banner to framebuffer or serial.
 - [ ] Boot in QEMU and document the exact command.

@@ -12,8 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-unknown-none
+          targets: x86_64-unknown-none,x86_64-unknown-uefi
       - name: Test host-side compatibility parser
         run: cargo test -p oreboot-loader-core --target x86_64-unknown-linux-gnu
       - name: Check bare-metal kernel
         run: cargo check -p oreboot-kernel --target x86_64-unknown-none
+      - name: Build UEFI application
+        run: cargo check -p oreboot-uefi --target x86_64-unknown-uefi
