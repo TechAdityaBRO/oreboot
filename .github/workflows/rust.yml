@@ -13,8 +13,6 @@ jobs:
     name: Rust host and UEFI checks
     runs-on: ubuntu-latest
     steps:
-      # Oreboot is stored with Git's SHA-256 object format. Configure the
-      # runner before actions/checkout initializes its local repository.
       - name: Configure Git SHA-256 object format
         run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
@@ -73,8 +71,8 @@ jobs:
       - name: Test desktop utilities
         run: zig test desktop/zig/ui_helpers.zig
 
-  desktop-preview:
-    name: Desktop preview smoke test
+  native-c3-desktop:
+    name: Native C3 desktop source contract
     runs-on: ubuntu-latest
     steps:
       - name: Configure Git SHA-256 object format
@@ -82,12 +80,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
-      - name: Verify interactive desktop entry and controls
+      - name: Verify native C3 desktop sources
         run: |
-          test -s desktop/demo/index.html
-          grep -q 'id="app-window"' desktop/demo/index.html
-          grep -q 'id="start-panel"' desktop/demo/index.html
-          grep -q 'id="quick-panel"' desktop/demo/index.html
-          grep -q 'data-app="terminal"' desktop/demo/index.html
-          grep -q "addEventListener('pointermove'" desktop/demo/index.html
-          grep -q 'id="maximize"' desktop/demo/index.html
+          test -s desktop/src/shell.c3
+          test -s desktop/src/theme.c3
+          test -s desktop/src/native_renderer.c3
+          grep -q 'fn void paint_desktop' desktop/src/native_renderer.c3
+          grep -q 'fn void desktop_handle_input' desktop/src/native_renderer.c3
+          grep -q 'native C3 shell' desktop/README.md
+          ! grep -q 'desktop/demo/index.html' .github/workflows/rust.yml
