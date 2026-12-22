@@ -74,7 +74,7 @@ fn inspect_pe32_plus(b: &[u8]) -> Result<ExecutableMetadata, ParseError> {
     let pe = u32le(b, 0x3c)? as usize;
     let signature_end = pe.checked_add(24).ok_or(ParseError::InvalidHeader)?;
     if b.len() < signature_end { return Err(ParseError::Truncated); }
-    if b.get(pe..pe + 4) != Some(b"PE\0\0") { return Err(ParseError::BadMagic); }
+    if b.get(pe..pe + 4) != Some(&b"PE\0\0"[..]) { return Err(ParseError::BadMagic); }
     let coff = pe + 4;
     let machine = machine16(u16le(b, coff)?);
     let optional_size = u16le(b, coff + 16)? as usize;
