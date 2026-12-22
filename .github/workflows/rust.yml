@@ -13,6 +13,10 @@ jobs:
     name: Rust host and UEFI checks
     runs-on: ubuntu-latest
     steps:
+      # Oreboot is stored with Git's SHA-256 object format. Configure the
+      # runner before actions/checkout initializes its local repository.
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
@@ -38,6 +42,8 @@ jobs:
     name: C kernel ABI tests
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
@@ -54,6 +60,8 @@ jobs:
     name: Zig utility tests
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
@@ -69,6 +77,8 @@ jobs:
     name: Desktop preview smoke test
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
