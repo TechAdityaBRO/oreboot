@@ -1,21 +1,50 @@
-name: Rust checks
+name: Oreboot checks
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "fix/**"]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   rust:
+    name: Rust host and UEFI checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-unknown-none,x86_64-unknown-uefi
+          targets: x86_64-unknown-none,x86_64-unknown-uefi,x86_64-unknown-linux-gnu
       - name: Test host-side compatibility parser
         run: cargo test -p oreboot-loader-core --target x86_64-unknown-linux-gnu
-      - name: Check bare-metal kernel
+      - name: Check bare-metal kernel foundation
         run: cargo check -p oreboot-kernel --target x86_64-unknown-none
-      - name: Build UEFI application
+      - name: Check UEFI entry application
         run: cargo check -p oreboot-uefi --target x86_64-unknown-uefi
+      - name: Test host-side Rust terminal
+        run: cargo test --manifest-path terminal/Cargo.toml --target x86_64-unknown-linux-gnu
+
+  c-kernel:
+    name: C kernel ABI tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with strict warnings
+        run: cc -std=c11 -Wall -Wextra -Werror -pedantic -Ikernel/c/include kernel/c/abi.c kernel/c/tests/abi_test.c -o /tmp/oreboot-kernel-abi-test
+      - name: Run ABI tests
+        run: /tmp/oreboot-kernel-abi-test
+
+  zig:
+    name: Zig utility tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: goto-bus-stop/setup-zig@v2
+        with:
+          version: 0.13.0
+      - name: Test kernel utilities
+        run: zig test kernel/zig/abi.zig
+      - name: Test desktop utilities
+        run: zig test desktop/zig/ui_helpers.zig
