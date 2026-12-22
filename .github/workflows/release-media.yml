@@ -154,7 +154,7 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version }}
         with:
           script: |
-            const version = process.env.RELEASE_VERSION.replace(/^v/, "");
+            const version = process.env.RELEASE_VERSION;
             if (!/^\d+\.\d+\.\d+$/.test(version)) {
               core.setFailed("Version must use MAJOR.MINOR.PATCH, for example 0.1.0.");
               return;
