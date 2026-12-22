@@ -22,6 +22,8 @@ Compatibility is a long-term goal, not a current feature. Recognizing an executa
 - [Windows architecture study](docs/WINDOWS-ARCHITECTURE-STUDY.md)
 - [Application compatibility](docs/COMPATIBILITY.md)
 - [Reference architecture study](docs/REFERENCE-ARCHITECTURE.md)
+- [ReactOS architecture study](docs/REACTOS-ARCHITECTURE-STUDY.md)
+- [Boot media and releases](docs/BOOT-MEDIA.md)
 - [Roadmap](docs/ROADMAP.md)
 
 ## Repository layout

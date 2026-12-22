@@ -1,0 +1,149 @@
+name: Build Oreboot boot media
+
+on:
+  pull_request:
+  push:
+    branches: [main, "feat/**", "fix/**"]
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oreboot-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-media:
+    name: Build x86_64 UEFI media
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dosfstools gdisk mtools xorriso
+
+      - name: Install Rust and UEFI target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-uefi
+
+      - name: Build UEFI application
+        run: cargo build --release -p oreboot-uefi --target x86_64-unknown-uefi
+
+      - name: Package UEFI boot media
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            VERSION="manual-${GITHUB_SHA:0:7}"
+          fi
+
+          APP="target/x86_64-unknown-uefi/release/oreboot-uefi.efi"
+          test -s "$APP"
+
+          mkdir -p dist iso-root
+          mkdir -p esp-tree/EFI/BOOT
+          cp "$APP" esp-tree/EFI/BOOT/BOOTX64.EFI
+
+          # A FAT filesystem image is used as the El Torito EFI boot image.
+          truncate -s 512M dist/oreboot-${VERSION}-x86_64-esp.fat
+          mkfs.fat -F 32 -n OREBOOT dist/oreboot-${VERSION}-x86_64-esp.fat
+          mmd -i dist/oreboot-${VERSION}-x86_64-esp.fat ::/EFI
+          mmd -i dist/oreboot-${VERSION}-x86_64-esp.fat ::/EFI/BOOT
+          mcopy -i dist/oreboot-${VERSION}-x86_64-esp.fat esp-tree/EFI/BOOT/BOOTX64.EFI ::/EFI/BOOT/BOOTX64.EFI
+
+          # Create a GPT USB-style disk image with a real EFI System Partition.
+          DISK="dist/oreboot-${VERSION}-x86_64.img"
+          truncate -s 512M "$DISK"
+          sgdisk --clear --new=1:2048: --typecode=1:EF00 --change-name=1:"OREBOOT ESP" "$DISK"
+
+          LOOP="$(sudo losetup --find --show --partscan "$DISK")"
+          MOUNT_DIR="$(mktemp -d)"
+          cleanup() {
+            sudo umount "$MOUNT_DIR" 2>/dev/null || true
+            sudo losetup -d "$LOOP" 2>/dev/null || true
+            rmdir "$MOUNT_DIR" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          for attempt in {1..10}; do
+            [[ -b "${LOOP}p1" ]] && break
+            sleep 1
+          done
+          test -b "${LOOP}p1"
+          sudo mkfs.fat -F 32 -n OREBOOT "${LOOP}p1"
+          sudo mount "${LOOP}p1" "$MOUNT_DIR"
+          sudo mkdir -p "$MOUNT_DIR/EFI/BOOT"
+          sudo cp esp-tree/EFI/BOOT/BOOTX64.EFI "$MOUNT_DIR/EFI/BOOT/BOOTX64.EFI"
+          sync
+          sudo umount "$MOUNT_DIR"
+          sudo losetup -d "$LOOP"
+          trap - EXIT
+          rmdir "$MOUNT_DIR"
+
+          cat > iso-root/README.txt <<EOF
+          Oreboot ${VERSION} — x86_64 UEFI firmware-entry preview
+
+          Boot the ISO in a UEFI virtual machine, or write the IMG to a spare USB drive.
+          The removable-media boot path is EFI/BOOT/BOOTX64.EFI.
+
+          IMPORTANT: This is an early UEFI entry-point test image, not a complete
+          operating system. The current application prints a firmware banner and
+          returns; it does not load or hand off to the Oreboot kernel yet.
+          Test in a virtual machine. Do not write experimental images to a drive
+          containing important data.
+          EOF
+          cp dist/oreboot-${VERSION}-x86_64-esp.fat iso-root/esp.fat
+
+          xorriso -as mkisofs \
+            -R -J -V OREBOOT \
+            -o "dist/oreboot-${VERSION}-x86_64.iso" \
+            -eltorito-alt-boot -e esp.fat -no-emul-boot \
+            iso-root
+
+          cat > dist/BUILD-INFO.txt <<EOF
+          Oreboot ${VERSION}
+          Target: x86_64 UEFI
+          Entry application: BOOTX64.EFI
+          Media: UEFI El Torito ISO and GPT/FAT32 disk image
+          Scope: firmware-entry smoke test only; no kernel handoff yet.
+          Source commit: ${GITHUB_SHA}
+          EOF
+
+          rm -f dist/*-esp.fat
+          (
+            cd dist
+            sha256sum *.iso *.img BUILD-INFO.txt > SHA256SUMS
+          )
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: oreboot-uefi-media-${{ github.sha }}
+          path: |
+            dist/*.iso
+            dist/*.img
+            dist/SHA256SUMS
+            dist/BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Oreboot ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/*.iso
+            dist/*.img
+            dist/SHA256SUMS
+            dist/BUILD-INFO.txt
