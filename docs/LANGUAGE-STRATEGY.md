@@ -2,7 +2,7 @@
 
 ## Goal
 
-Oreboot will use several languages where each has a clear responsibility. Multiple languages must not mean multiple competing implementations of the same subsystem. The kernel remains independent from desktop language runtimes.
+Oreboot uses several languages where each has a clear responsibility. Multiple languages must not mean multiple competing implementations of the same subsystem. The kernel remains independent from desktop language runtimes.
 
 ## Language ownership
 
@@ -16,27 +16,39 @@ Oreboot will use several languages where each has a clear responsibility. Multip
 | Swift | Selected optional UI components and app-facing interface modules | User space, once runtime/toolchain support is ready |
 | Python | Interactive terminal environment, scripting, automation, and developer tools | User space / host-side tools initially |
 
+## Implemented source prototypes
+
+The repository now contains real starter implementations in these languages:
+
+- Rust: existing `kernel/` and `boot/uefi/` foundations.
+- C3: existing shell and theme state in `desktop/src/`.
+- C: `desktop/c/ui_abi.c` implements ABI version and rectangle validation helpers.
+- C++: `desktop/cpp/window_manager.cpp` implements a small host-side window-state manager.
+- Swift: `desktop/swift/AccentComponent.swift` exports a tiny C-callable accent-color component.
+- Python: `terminal/src/main.py` implements a restricted host-side command loop with unit tests.
+
+These prototypes are not yet linked into a bootable desktop. In particular, there is no compositor, graphics driver, input stack, window IPC service, Swift runtime port, or on-device Python runtime.
+
 ## Desktop composition
 
 The desktop is a user-space application stack:
 
 - **C3 shell:** owns the main desktop experience, shell navigation, taskbar, launcher, and system-level desktop interactions.
-- **C++ UI services:** may provide reusable rendering primitives, layout engines, text shaping adapters, or performance-sensitive widgets. These components expose a small stable C ABI where practical.
+- **C ABI:** provides small stable data types and helper functions between independently built modules.
+- **C++ UI services:** may provide reusable rendering primitives, layout engines, text shaping adapters, or performance-sensitive widgets.
 - **Swift UI modules:** may implement selected higher-level widgets or optional applications. They use Oreboot's own UI service API; they must not assume Apple's AppKit, UIKit, or SwiftUI frameworks exist on Oreboot.
 - **Shared UI contract:** all UI modules talk to a documented window/compositor/event API. They do not call kernel internals directly.
 
-Swift and C++ interoperability is available in Swift 5.9 and newer, but its supported feature set and platform toolchain constraints must be checked for the chosen target. Oreboot should initially prefer a small C-compatible boundary between independently built components rather than making the whole desktop depend on Swift/C++ ABI interoperability.
+Swift and C++ interoperability is available in Swift 5.9 and newer, but its supported feature set and platform toolchain constraints must be checked for the chosen target. Oreboot initially prefers a small C-compatible boundary between independently built components.
 
 ## Python-powered terminal
 
-The planned terminal has two layers:
+The terminal has two planned layers:
 
 1. A native terminal application owns the terminal window, keyboard input, text display, scrollback, and terminal protocol.
 2. A Python user-space interpreter provides an interactive prompt and scripting environment.
 
-Python is not part of the bare-metal kernel. The first milestone is a host-side prototype of the command environment. A later on-device milestone requires a Python runtime port, memory and filesystem interfaces, process isolation, and a restricted syscall surface. The terminal must not run with kernel privileges.
-
-The Python environment should expose explicit OS commands and APIs rather than silently granting unrestricted access to system internals. Command execution, filesystem access, and process creation must be mediated by user-space permissions and kernel checks.
+The current Python command loop is a host-side prototype. It exposes only a small set of built-in commands and does not launch arbitrary host processes. A later on-device milestone requires a Python runtime port, memory and filesystem interfaces, process isolation, and a restricted syscall surface. The terminal must not run with kernel privileges.
 
 ## ABI and safety rules
 
@@ -51,11 +63,11 @@ The Python environment should expose explicit OS commands and APIs rather than s
 
 ## Staged implementation
 
-1. Define the compositor/window/event service contract in a language-neutral document.
+1. Define and version the compositor/window/event service contract.
 2. Keep the C3 shell as the first desktop client.
-3. Prototype C++ UI primitives behind a C ABI and add tests.
-4. Prototype one Swift UI component against the same service contract; verify compiler/runtime support on the target before adding it to default builds.
-5. Build a host-side Python terminal/REPL prototype.
+3. Add tests and CI for C and C++ UI primitives.
+4. Prototype Swift UI components against the same service contract; verify compiler/runtime support on the target before adding them to default builds.
+5. Expand the host-side Python terminal/REPL prototype.
 6. Port or package a Python runtime only after user-space process, filesystem, and permission services exist.
 7. Add cross-language integration tests and document exact toolchain versions.
 
