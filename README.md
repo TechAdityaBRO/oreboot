@@ -11,7 +11,7 @@ Oreboot aims to grow from a small custom kernel into a complete desktop operatin
 - A custom kernel written primarily in Rust.
 - UEFI boot on x86_64 hardware and virtual machines.
 - A clear, documented system-call and userspace interface.
-- A custom desktop shell and core system applications.
+- A custom C3 desktop shell and core system applications.
 - Compatibility work, explored incrementally:
   - Linux: Linux-compatible executable and syscall support.
   - Windows: PE/Win32 compatibility layers.
