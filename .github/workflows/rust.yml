@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-unknown-none,x86_64-unknown-uefi,x86_64-unknown-linux-gnu
@@ -37,6 +39,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
       - name: Compile with strict warnings
         run: cc -std=c11 -Wall -Wextra -Werror -pedantic -Ikernel/c/include kernel/c/abi.c kernel/c/tests/abi_test.c -o /tmp/oreboot-kernel-abi-test
       - name: Run ABI tests
@@ -51,6 +55,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
       - uses: goto-bus-stop/setup-zig@v2
         with:
           version: 0.13.0
@@ -64,6 +70,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
       - name: Verify interactive desktop entry and controls
         run: |
           test -s desktop/demo/index.html
