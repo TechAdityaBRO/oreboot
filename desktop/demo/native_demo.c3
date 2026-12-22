@@ -1,13 +1,15 @@
 module oreboot::desktop;
 import std::io;
 
+// Static storage keeps the 1.2 MiB framebuffer off the limited process stack.
+uint[640 * 480] demo_pixels;
+
 // Host-executable smoke demo for the same C3 framebuffer renderer used by the
 // native desktop. This is a renderer test, not a claim of a bootable OS session.
 fn void main()
 {
-    uint[640 * 480] pixels;
     Framebuffer fb = {
-        .pixels = &pixels[0],
+        .pixels = &demo_pixels[0],
         .width = 640,
         .height = 480,
         .stride_pixels = 640
@@ -28,7 +30,7 @@ fn void main()
     }
 
     paint_desktop(&fb, &desktop);
-    if (pixels[0] != 0xFF121826)
+    if (demo_pixels[0] != 0xFF121826)
     {
         io::printn("FAIL: framebuffer background was not painted");
         return;
