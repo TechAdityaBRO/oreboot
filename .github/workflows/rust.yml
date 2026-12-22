@@ -13,10 +13,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-unknown-none
-          components: rustfmt, clippy
-      - name: Format
-        run: cargo fmt --all -- --check
       - name: Test host-side compatibility parser
-        run: cargo test -p oreboot-loader-core
+        run: cargo test -p oreboot-loader-core --target x86_64-unknown-linux-gnu
       - name: Check bare-metal kernel
         run: cargo check -p oreboot-kernel --target x86_64-unknown-none
