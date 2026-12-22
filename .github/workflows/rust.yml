@@ -92,7 +92,7 @@ jobs:
           echo "C3C=$C3C" >> "$GITHUB_ENV"
       - name: Compile and run native C3 framebuffer demo
         run: |
-          "$C3C" compile desktop/src/shell.c3 desktop/src/theme.c3 desktop/src/native_renderer.c3 desktop/demo/native_demo.c3 --output /tmp/oreboot-c3-desktop-demo
+          "$C3C" compile desktop/src/shell.c3 desktop/src/theme.c3 desktop/src/native_renderer.c3 desktop/demo/native_demo.c3 -o /tmp/oreboot-c3-desktop-demo
           /tmp/oreboot-c3-desktop-demo
       - name: Compile and run native C++ window-manager demo
         run: |
