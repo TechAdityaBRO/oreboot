@@ -3,6 +3,7 @@ name: Build Oreboot boot media
 on:
   pull_request:
   push:
+    branches: [main, "feat/**", "fix/**"]
     tags:
       - "v*"
   workflow_dispatch:
