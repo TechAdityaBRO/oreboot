@@ -1,19 +1,24 @@
 # Oreboot Desktop
 
-The desktop is planned as a user-space stack led by **C3**, with **Zig** utilities and **C++** UI/rendering components. Existing C ABI helpers provide a narrow interoperability boundary.
+The desktop stack is planned around **C3** for the shell, **Zig** utilities, and **C++** rendering/window infrastructure, with a narrow C ABI between components.
 
-## Language roles
+## Interactive preview
 
-- **C3:** main shell, taskbar, launcher, and desktop experience.
-- **Zig:** selected UI utilities and systems components.
-- **C++:** rendering, widget infrastructure, and performance-sensitive desktop components.
-- **C ABI:** stable, language-neutral boundary for shared data and calls.
+Open `desktop/demo/index.html` in a modern browser, or serve the repository root:
 
-## Current status
+```sh
+python3 -m http.server 8000
+```
 
-The repository contains early source prototypes only. The Zig helper is a small rectangle-validation utility; the existing C++ window manager is host-side state logic. There is no compositor, graphics/input driver stack, window IPC service, or bootable desktop yet.
+Visit `http://localhost:8000/desktop/demo/`.
 
-The Zig prototype can be tested with a Zig toolchain using the version-appropriate test command, for example:
+The preview includes an Oreboot pixel-inspired desktop, taskbar, launcher, Files/Terminal/Settings demo windows, drag/minimize/close interactions, responsive layout, and a live clock.
+
+## Current boundary
+
+This is a working browser GUI prototype, **not yet a native Oreboot desktop**. It does not run on the kernel or provide native process execution. A native compositor, framebuffer and input drivers, process model, and window service are still required.
+
+The Zig helper can be tested with:
 
 ```sh
 zig test desktop/zig/ui_helpers.zig
