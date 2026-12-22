@@ -41,6 +41,10 @@ jobs:
         run: cc -std=c11 -Wall -Wextra -Werror -pedantic -Ikernel/c/include kernel/c/abi.c kernel/c/tests/abi_test.c -o /tmp/oreboot-kernel-abi-test
       - name: Run ABI tests
         run: /tmp/oreboot-kernel-abi-test
+      - name: Compile PGlove ABI layout test
+        run: cc -std=c11 -Wall -Wextra -Werror -pedantic -Icompat/pglove-abi/include compat/pglove-abi/tests/abi_layout.c -o /tmp/oreboot-pglove-abi-test
+      - name: Run PGlove ABI layout test
+        run: /tmp/oreboot-pglove-abi-test
 
   zig:
     name: Zig utility tests
