@@ -53,7 +53,7 @@ jobs:
           cp "$APP" esp-tree/EFI/BOOT/BOOTX64.EFI
 
           # A FAT filesystem image is used as the El Torito EFI boot image.
-          truncate -s 64M dist/oreboot-${VERSION}-x86_64-esp.fat
+          truncate -s 512M dist/oreboot-${VERSION}-x86_64-esp.fat
           mkfs.fat -F 32 -n OREBOOT dist/oreboot-${VERSION}-x86_64-esp.fat
           mmd -i dist/oreboot-${VERSION}-x86_64-esp.fat ::/EFI
           mmd -i dist/oreboot-${VERSION}-x86_64-esp.fat ::/EFI/BOOT
@@ -61,7 +61,7 @@ jobs:
 
           # Create a GPT USB-style disk image with a real EFI System Partition.
           DISK="dist/oreboot-${VERSION}-x86_64.img"
-          truncate -s 128M "$DISK"
+          truncate -s 512M "$DISK"
           sgdisk --clear --new=1:2048: --typecode=1:EF00 --change-name=1:"OREBOOT ESP" "$DISK"
 
           LOOP="$(sudo losetup --find --show --partscan "$DISK")"
