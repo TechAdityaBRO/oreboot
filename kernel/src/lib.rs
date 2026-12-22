@@ -1,16 +1,18 @@
 #![no_std]
 #![deny(unsafe_op_in_unsafe_fn)]
 
-//! Oreboot's early kernel foundation.
-//!
-//! This crate is intentionally a library at this stage. Boot entry, memory
-//! initialization, interrupt handling and hardware drivers will be introduced
-//! in separate, testable milestones.
+//! Early x86_64 kernel foundation. Interfaces are not yet wired to hardware.
+
+pub mod arch;
+pub mod driver;
+pub mod fs;
+pub mod memory;
+pub mod process;
+pub mod syscall;
 
 /// Kernel version exposed to early diagnostics and boot code.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// A small placeholder for the kernel's future initialization sequence.
-pub fn version() -> &'static str {
+pub const fn version() -> &'static str {
     VERSION
 }
