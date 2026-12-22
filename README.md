@@ -9,7 +9,7 @@
 - A custom Rust `no_std` kernel.
 - UEFI boot on x86_64 hardware and virtual machines.
 - A documented, versioned userspace syscall interface.
-- A custom C3 desktop and first-party applications.
+- A multi-language userspace: C3 desktop shell, selected Swift and C++ UI components, and a Python-powered terminal environment.
 - Independent Linux, Windows and macOS application-compatibility research.
 
 Compatibility is a long-term goal, not a current feature. Recognizing an executable format is not the same as loading or running an application: APIs, libraries, syscalls, services, graphics and system behavior must also be supported.
@@ -17,6 +17,8 @@ Compatibility is a long-term goal, not a current feature. Recognizing an executa
 ## Architecture
 
 - [Kernel architecture](docs/KERNEL-ARCHITECTURE.md)
+- [Windows architecture study](docs/WINDOWS-ARCHITECTURE-STUDY.md)
+- [Language and desktop architecture](docs/LANGUAGE-STRATEGY.md)
 - [Application compatibility](docs/COMPATIBILITY.md)
 - [Reference architecture study](docs/REFERENCE-ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
@@ -27,7 +29,8 @@ Compatibility is a long-term goal, not a current feature. Recognizing an executa
 oreboot/
 ├── boot/uefi/             # x86_64 UEFI application entry point
 ├── compat/loader-core/    # bounded executable-header inspection
-├── desktop/               # C3 userspace desktop foundation
+├── desktop/               # C3 shell and multi-language UI foundations
+├── terminal/              # planned Python-powered user terminal
 ├── docs/
 ├── kernel/                # Rust no_std kernel foundation
 └── Cargo.toml
