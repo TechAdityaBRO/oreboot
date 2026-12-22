@@ -1,8 +1,8 @@
 # Oreboot Desktop
 
-The desktop stack is planned around **C3** for the shell, **Zig** utilities, and **C++** rendering/window infrastructure, with a narrow C ABI between components.
+Oreboot's desktop prototype is an interactive browser preview at `desktop/demo/index.html`.
 
-## Interactive preview
+## Run the preview
 
 Open `desktop/demo/index.html` in a modern browser, or serve the repository root:
 
@@ -10,16 +10,19 @@ Open `desktop/demo/index.html` in a modern browser, or serve the repository root
 python3 -m http.server 8000
 ```
 
-Visit `http://localhost:8000/desktop/demo/`.
+Then visit `http://localhost:8000/desktop/demo/`.
 
-The preview includes an Oreboot pixel-inspired desktop, taskbar, launcher, Files/Terminal/Settings demo windows, drag/minimize/close interactions, responsive layout, and a live clock.
+## UI prototype features
 
-## Current boundary
+- Material-inspired component spacing and surface hierarchy with Fluent-style desktop interactions.
+- Responsive Start menu with app search, pinned apps, and recent items.
+- Centered translucent taskbar with app launchers and a quick-settings panel.
+- File Explorer, Settings, Terminal, Notepad, and About demo windows.
+- Drag, minimize, maximize, and close window interactions.
+- Live date/time, quick toggles, and brightness control preview.
 
-This is a working browser GUI prototype, **not yet a native Oreboot desktop**. It does not run on the kernel or provide native process execution. A native compositor, framebuffer and input drivers, process model, and window service are still required.
+## Architecture and scope
 
-The Zig helper can be tested with:
+The shell is intended to become a separate user-space desktop component, following the broad separation between shell services and the Explorer-like desktop/taskbar seen in projects such as ReactOS. This prototype is independently implemented and does not copy ReactOS source.
 
-```sh
-zig test desktop/zig/ui_helpers.zig
-```
+**Important:** This is a browser GUI prototype, not a native Oreboot compositor and not yet running on the kernel. Native framebuffer/input drivers, window management services, process integration, and system APIs remain future milestones.
