@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101326"><title>Oreboot Desktop Preview</title>
+<style>
+:root{color-scheme:dark;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;--ink:#f5f2ff;--muted:#aaa9c5;--panel:#191b35;--line:#42436b;--accent:#b8ff5c;--pink:#ff79c6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow:hidden;color:var(--ink);background:#101326}
+.desktop{position:relative;min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 72% 32%,#3b2d70 0,transparent 37%),radial-gradient(ellipse at 23% 80%,#164c58 0,transparent 40%),linear-gradient(135deg,#11152d,#20183c 58%,#101326)}
+.desktop:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(transparent,#000)}
+.top{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#101326c9;border-bottom:1px solid #ffffff19;position:relative;z-index:4;font-size:12px}
+.brand{color:var(--accent);font-weight:900;letter-spacing:2px}.top-right{display:flex;gap:18px;color:var(--muted)}
+.desktop-label{position:absolute;left:7vw;top:13vh;pointer-events:none}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:3px}.desktop-label h1{font-size:clamp(42px,8vw,100px);line-height:.9;margin:14px 0;letter-spacing:-7px;text-shadow:5px 5px #0005}.desktop-label p{color:#c9c7e3;max-width:340px;line-height:1.6;font-size:13px}
+.icons{position:absolute;top:70px;left:20px;display:grid;gap:18px;z-index:2}.app-icon{width:78px;border:1px solid transparent;background:transparent;color:var(--ink);font:inherit;cursor:pointer;padding:8px 4px;border-radius:8px}.app-icon:hover,.app-icon:focus-visible{background:#ffffff18;border-color:#ffffff38;outline:none}.glyph{width:42px;height:38px;margin:0 auto 7px;display:grid;place-items:center;background:#272b4e;border:1px solid #6a6b9c;border-radius:7px;color:var(--accent);font-size:19px;box-shadow:3px 3px #0005}.app-icon span:last-child{font-size:10px}
+.taskbar{position:absolute;z-index:5;bottom:14px;left:50%;transform:translateX(-50%);height:58px;padding:8px 12px;display:flex;align-items:center;gap:8px;background:#15172bdc;border:1px solid #ffffff30;border-radius:12px;box-shadow:0 12px 40px #0007;backdrop-filter:blur(14px)}
+.taskbar button,.window button,.launcher button{font:inherit;color:var(--ink);cursor:pointer;border:1px solid #ffffff20;background:#292b4b;border-radius:6px;padding:8px 11px}.taskbar button:hover,.window button:hover,.launcher button:hover{border-color:var(--accent);color:var(--accent)}.start{background:var(--accent)!important;color:#161927!important;font-weight:900;font-size:17px!important}
+.window{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-45%);width:min(620px,calc(100vw - 34px));min-height:310px;background:#17192df2;border:1px solid #7777a5;border-radius:9px;box-shadow:0 22px 70px #0009;overflow:hidden}.window[hidden],.launcher[hidden]{display:none}.titlebar{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 14px;background:#292b4b;border-bottom:1px solid #ffffff20;cursor:move;touch-action:none}.titlebar strong{font-size:12px;letter-spacing:1px}.controls{display:flex;gap:6px}.controls button{padding:4px 9px}.controls .close{background:#713451}.content{padding:22px}.content h2{margin:0 0 10px;font-size:23px}.content p{color:var(--muted);font-size:13px;line-height:1.6}.tile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:18px}.tile{padding:15px;background:#222542;border:1px solid #45476e;border-radius:7px}.tile b{display:block;color:var(--accent);font-size:12px;margin-bottom:8px}.tile small{color:var(--muted);line-height:1.5}.launcher{position:absolute;z-index:6;bottom:84px;left:50%;transform:translateX(-50%);width:min(330px,calc(100vw - 30px));padding:15px;background:#17192df5;border:1px solid #7777a5;border-radius:10px;box-shadow:0 15px 55px #0009}.launcher h3{margin:4px 4px 12px;color:var(--accent)}.launcher button{display:block;width:100%;text-align:left;margin:6px 0}.status{position:absolute;right:22px;bottom:100px;color:#b9b8d1;font-size:10px;letter-spacing:1px}
+@media(max-width:520px){.desktop-label{left:25px;top:32vh}.desktop-label h1{letter-spacing:-3px}.icons{left:8px;top:55px;display:flex;gap:2px}.app-icon{width:68px}.top-right{gap:8px}.status{display:none}.window{top:55%}}
+</style></head>
+<body><main class="desktop" id="desktop">
+<header class="top"><div class="brand">◈ OREBOOT</div><div class="top-right"><span>WORKSPACE 01</span><span id="clock">--:--</span><span>● ONLINE</span></div></header>
+<section class="desktop-label"><div class="eyebrow">NEXT-GEN / PERSONAL COMPUTING</div><h1>ORE<br>BOOT<span style="color:var(--accent)">_</span></h1><p>A fresh workspace for building, exploring, and creating. This is the interactive desktop preview.</p></section>
+<nav class="icons" aria-label="Desktop apps">
+<button class="app-icon" data-open="files"><span class="glyph">▤</span><span>Files</span></button>
+<button class="app-icon" data-open="terminal"><span class="glyph">›_</span><span>Terminal</span></button>
+<button class="app-icon" data-open="settings"><span class="glyph">⚙</span><span>Settings</span></button>
+</nav>
+<section class="window" id="app-window" role="dialog" aria-label="Application window" hidden>
+<div class="titlebar" id="drag-handle"><strong id="window-title">FILES</strong><div class="controls"><button id="minimize" aria-label="Minimize">—</button><button id="close" class="close" aria-label="Close">×</button></div></div>
+<div class="content" id="window-content"></div></section>
+<section class="launcher" id="launcher" hidden><h3>◈ LAUNCHER</h3><button data-open="files">▤　File Explorer</button><button data-open="terminal">›_　Terminal</button><button data-open="settings">⚙　Settings</button></section>
+<div class="status">PIXEL DESKTOP // PREVIEW BUILD 0.1</div>
+<footer class="taskbar"><button class="start" id="start" aria-label="Open launcher">◈</button><button data-open="files">▤</button><button data-open="terminal">›_</button><button data-open="settings">⚙</button></footer>
+</main>
+<script>
+const apps={
+ files:{title:"FILE EXPLORER",body:'<h2>Your workspace</h2><p>Browse the places where your Oreboot projects live.</p><div class="tile-grid"><div class="tile"><b>▣ PROJECTS</b><small>Source code and builds</small></div><div class="tile"><b>▧ DOCUMENTS</b><small>Notes and specifications</small></div><div class="tile"><b>◇ SYSTEM</b><small>Core desktop components</small></div></div>'},
+ terminal:{title:"OREBOOT TERMINAL",body:'<h2>Terminal preview</h2><p style="color:var(--accent)">aditya@oreboot:~$</p><p>Welcome to Oreboot. Native command execution is not connected in this visual prototype.</p><div class="tile"><b>AVAILABLE DEMO COMMANDS</b><small>help　 version　 clear</small></div>'},
+ settings:{title:"SYSTEM SETTINGS",body:'<h2>Personalize</h2><p>Desktop appearance and workspace status.</p><div class="tile-grid"><div class="tile"><b>THEME</b><small>Midnight Pixel</small></div><div class="tile"><b>ACCENT</b><small>Electric lime</small></div><div class="tile"><b>VERSION</b><small>Preview 0.1</small></div></div>'}
+};
+const win=document.querySelector('#app-window'),title=document.querySelector('#window-title'),content=document.querySelector('#window-content'),launcher=document.querySelector('#launcher');
+function openApp(name){const app=apps[name];if(!app)return;title.textContent=app.title;content.innerHTML=app.body;win.hidden=false;launcher.hidden=true;win.style.zIndex=3}
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.open)));
+document.querySelector('#start').addEventListener('click',()=>launcher.hidden=!launcher.hidden);
+document.querySelector('#close').addEventListener('click',()=>win.hidden=true);
+document.querySelector('#minimize').addEventListener('click',()=>win.hidden=true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){launcher.hidden=true;win.hidden=true}});
+function tick(){document.querySelector('#clock').textContent=new Intl.DateTimeFormat([], {hour:'2-digit',minute:'2-digit'}).format(new Date())}tick();setInterval(tick,15000);
+const handle=document.querySelector('#drag-handle');let drag=null;
+handle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=win.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};handle.setPointerCapture(e.pointerId)});
+handle.addEventListener('pointermove',e=>{if(!drag)return;win.style.transform='none';win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-drag.x))+'px';win.style.top=Math.max(42,Math.min(innerHeight-win.offsetHeight-75,e.clientY-drag.y))+'px'});
+handle.addEventListener('pointerup',()=>drag=null);handle.addEventListener('pointercancel',()=>drag=null);
+</script></body></html>
