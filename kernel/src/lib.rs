@@ -20,6 +20,15 @@ pub const fn version() -> &'static str {
     VERSION
 }
 
+const PMM_MAX_REGIONS: usize = 256;
+const PMM_MAX_TRACKED_FRAMES: usize = 1024;
+
+// The early kernel is single-core; SMP synchronization is a later milestone.
+static mut FRAME_ALLOCATOR: memory::pmm::FrameAllocator<
+    PMM_MAX_REGIONS,
+    PMM_MAX_TRACKED_FRAMES,
+> = memory::pmm::FrameAllocator::new();
+
 /// Stable firmware-independent data passed at the UEFI handoff.
 #[repr(C)]
 pub struct BootInfo {
@@ -48,9 +57,31 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
     let memory_map = unsafe { memory::MemoryMapView::from_boot_info(info) };
     match memory_map {
         Ok(map) => {
-            debugcon("OREBOOT: kernel handoff OK\n");
-            debugcon("OREBOOT: memory map validated\n");
+            debugcon("OREBOOT: kernel handoff OK\\n");
+            debugcon("OREBOOT: memory map validated\\n");
             let _descriptor_count = map.descriptor_count();
+
+            // SAFETY: the current kernel is single-core and this allocator is
+            // touched only during one-time early initialization.
+            let allocator = unsafe { &mut *core::ptr::addr_of_mut!(FRAME_ALLOCATOR) };
+            if allocator.initialize(&map).is_err() {
+                debugcon("OREBOOT: physical memory initialization failed\\n");
+                halt_forever();
+            }
+            debugcon("OREBOOT: physical memory initialized\\n");
+
+            let frame = match allocator.allocate() {
+                Ok(frame) => frame,
+                Err(_) => {
+                    debugcon("OREBOOT: physical frame allocation failed\\n");
+                    halt_forever();
+                }
+            };
+            if allocator.release(frame).is_err() {
+                debugcon("OREBOOT: physical frame release failed\\n");
+                halt_forever();
+            }
+            debugcon("OREBOOT: frame allocation/release OK\\n");
         }
         Err(_) => {
             debugcon("OREBOOT: invalid memory map\n");
