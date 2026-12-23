@@ -24,6 +24,7 @@ const ALLOWED_FLAGS: u64 =
 pub enum PagingError {
     UnsupportedPhysicalAddressWidth,
     UnsupportedNx,
+    FiveLevelPagingActive,
     InvalidRoot,
     InvalidVirtualAddress,
     InvalidPhysicalAddress,
@@ -38,7 +39,10 @@ pub enum PagingError {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct PagingFeatures {
-    pub nx: bool,
+    /// True only when CPUID reports NX and EFER.NXE is already enabled.
+    pub nx_enabled: bool,
+    /// True when CR4.LA57 is set; this module deliberately supports 4-level only.
+    pub five_level_active: bool,
     /// CPUID.80000008H:EAX[7:0], validated by the caller.
     pub physical_address_bits: u8,
 }
@@ -47,6 +51,9 @@ impl PagingFeatures {
     pub fn validate(self) -> Result<(), PagingError> {
         if !(32..=52).contains(&self.physical_address_bits) {
             return Err(PagingError::UnsupportedPhysicalAddressWidth);
+        }
+        if self.five_level_active {
+            return Err(PagingError::FiveLevelPagingActive);
         }
         Ok(())
     }
@@ -132,7 +139,7 @@ fn is_canonical_48(address: u64) -> bool {
 
 fn validate_root(root: PhysAddr, features: PagingFeatures) -> Result<(), PagingError> {
     features.validate()?;
-    if root.0 % PAGE_SIZE != 0 || root.0 & !features.address_mask() != 0 {
+    if root.0 == 0 || root.0 % PAGE_SIZE != 0 || root.0 & !features.address_mask() != 0 {
         return Err(PagingError::InvalidRoot);
     }
     Ok(())
@@ -148,8 +155,10 @@ fn validate_mapping(
     if !is_canonical_48(virtual_address) {
         return Err(PagingError::InvalidVirtualAddress);
     }
-    if virtual_address % PAGE_SIZE != 0
-        || physical.0 % PAGE_SIZE != 0
+    if virtual_address % PAGE_SIZE != 0 {
+        return Err(PagingError::InvalidVirtualAddress);
+    }
+    if physical.0 % PAGE_SIZE != 0
         || physical.0 & !features.address_mask() != 0
     {
         return Err(PagingError::InvalidPhysicalAddress);
@@ -157,7 +166,7 @@ fn validate_mapping(
     if flags.0 & !ALLOWED_FLAGS != 0 || flags.0 & PRESENT == 0 {
         return Err(PagingError::InvalidFlags);
     }
-    if flags.0 & NO_EXECUTE != 0 && !features.nx {
+    if flags.0 & NO_EXECUTE != 0 && !features.nx_enabled {
         return Err(PagingError::UnsupportedNx);
     }
     if flags.is_writable() && flags.is_executable() {
@@ -202,6 +211,9 @@ pub fn map_page<S: PageTableStore>(
         } else {
             if entry & HUGE_PAGE != 0 {
                 return Err(PagingError::HugePagesUnsupported);
+            }
+            if entry & NO_EXECUTE != 0 && !features.nx_enabled {
+                return Err(PagingError::UnsupportedNx);
             }
             let child = entry & address_mask;
             if child == 0 {
@@ -302,6 +314,9 @@ pub fn translate<S: PageTableStore>(
         }
         writable &= entry & WRITABLE != 0;
         user &= entry & USER != 0;
+        if entry & NO_EXECUTE != 0 && !features.nx_enabled {
+            return Err(PagingError::UnsupportedNx);
+        }
         executable &= entry & NO_EXECUTE == 0;
 
         if level == 3 {
@@ -408,7 +423,8 @@ mod tests {
 
     fn features() -> PagingFeatures {
         PagingFeatures {
-            nx: true,
+            nx_enabled: true,
+            five_level_active: false,
             physical_address_bits: 36,
         }
     }
@@ -483,7 +499,8 @@ mod tests {
         );
 
         let no_nx = PagingFeatures {
-            nx: false,
+            nx_enabled: false,
+            five_level_active: false,
             physical_address_bits: 36,
         };
         assert_eq!(
