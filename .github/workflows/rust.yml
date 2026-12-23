@@ -82,6 +82,8 @@ jobs:
           test "$status" -eq 124
           grep -q "OREBOOT: kernel handoff OK" /tmp/oreboot-debug.log
           grep -q "OREBOOT: memory map validated" /tmp/oreboot-debug.log
+          grep -q "OREBOOT: physical memory initialized" /tmp/oreboot-debug.log
+          grep -q "OREBOOT: frame allocation/release OK" /tmp/oreboot-debug.log
 
   c-kernel:
     name: C kernel ABI tests
