@@ -551,4 +551,42 @@ mod tests {
             Err(PagingError::OutOfTableMemory)
         );
     }
+    #[test]
+    fn rejects_five_level_paging_and_invalid_physical_width() {
+        let five_level = PagingFeatures {
+            five_level_active: true,
+            ..features()
+        };
+        assert_eq!(
+            five_level.validate(),
+            Err(PagingError::FiveLevelPagingActive)
+        );
+
+        let invalid_width = PagingFeatures {
+            physical_address_bits: 64,
+            ..features()
+        };
+        assert_eq!(
+            invalid_width.validate(),
+            Err(PagingError::UnsupportedPhysicalAddressWidth)
+        );
+    }
+
+    #[test]
+    fn rejects_unaligned_virtual_pages() {
+        let root = PhysAddr(0x1000);
+        let mut store = TestStore::<4>::with_root(root);
+        assert_eq!(
+            map_page(
+                &mut store,
+                root,
+                0x4001,
+                PhysAddr(0x8000),
+                PageFlags::KERNEL_DATA,
+                features(),
+            ),
+            Err(PagingError::InvalidVirtualAddress)
+        );
+    }
+
 }
