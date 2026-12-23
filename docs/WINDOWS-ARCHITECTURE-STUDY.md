@@ -1,44 +1,37 @@
-# Windows NT architecture study
+# 🪟 Windows architecture study
 
-## Source assessment
+Windows is a reference for familiar interaction patterns and documented subsystem boundaries. Oreboot remains an independent operating system with original code and branding.
 
-The requested reference, [jkalter11/windows-7-sources](https://github.com/jkalter11/windows-7-sources), is a public repository that describes itself as "Windows 7 Ultimate Kernel Source". Its README contains only that claim and a message urging visitors to download it. The repository has no declared license, only two commits, and its top-level tree contains entries named `bootmgr`, `hiberfil.sys`, and `pagefile.sys` alongside `Windows` and `Boot` directories.
+## Source and licence safety
 
-That is not enough provenance to establish that this is authentic Microsoft Windows 7 kernel source. Oreboot will not copy, execute, or depend on its contents. This document uses publicly documented Windows NT architecture concepts as a high-level study reference instead.
+The repository previously discussed as Windows 7 source has insufficient provenance and no clear licence. Oreboot must not copy, build or depend on it. Do not use leaked, scraped or unlicensed proprietary Windows source.
 
-## Architectural ideas worth studying
+ReactOS is an open-source reimplementation of Windows-compatible interfaces and is GPL-2.0. Its architecture can be studied, but copying code into Oreboot requires a deliberate GPL compatibility and distribution decision. Prefer clean-room implementations and permissively licensed components whose licences are verified.
 
-Windows NT is useful as an example of a system with distinct kernel-mode responsibilities and formal interfaces between components. Microsoft documents managers for objects, memory, processes/threads, I/O, Plug and Play, power, configuration, and security. The low-level kernel handles scheduling and interrupt/exception work; the HAL isolates hardware-specific details; drivers implement device-facing functionality.
+## Architecture lessons
 
-The design lesson is not to reproduce Windows internals. It is to give each subsystem a clear owner, narrow interfaces, and testable contracts.
+- Separate kernel mechanisms from user-mode policy and services.
+- Keep hardware-specific work behind a HAL/platform boundary.
+- Use documented interfaces for memory, processes, I/O, security and graphics.
+- Treat the desktop shell as a user-mode process.
+- Make application compatibility incremental and testable.
 
 ## Oreboot mapping
 
-| Windows NT concept | Oreboot direction |
-| --- | --- |
-| Kernel scheduler and interrupt core | Rust kernel core; minimal x86_64 assembly where required |
-| Executive-style managers | Separate Rust kernel subsystems with explicit APIs |
-| Object and handle model | Versioned kernel object/handle design, after process isolation exists |
-| I/O manager and driver stacks | Device and I/O request interfaces; drivers isolated behind contracts |
-| HAL | x86_64 platform abstraction, with firmware details kept out of generic kernel code |
-| User/kernel boundary | Validated syscall ABI and process address-space isolation |
-| Windowing/graphics subsystem | User-space compositor and UI services, not a dependency of the kernel core |
+| Windows concept | Oreboot direction |
+|---|---|
+| Kernel and executive managers | Small kernel subsystems with versioned interfaces |
+| HAL and drivers | x86_64 platform abstraction and isolated driver contracts |
+| Win32 API | Future compatibility layer, not the native Oreboot API |
+| Direct3D | Long-term API compatibility/translation over Oreboot graphics services |
+| `explorer.exe` | Oreboot Explorer shell and file manager, implemented independently |
+| .NET | Optional user-mode managed runtime after OS services exist |
+| Taskbar, desktop and notifications | Native Oreboot shell services and compositor clients |
 
-## Principles to adopt
+## Desktop behavior to learn from
 
-1. **Subsystem ownership:** memory, process, object, I/O, security, and power responsibilities should not be tangled together.
-2. **Stable interfaces:** callers use documented interfaces instead of reaching into another subsystem's private data structures.
-3. **Hardware abstraction:** generic kernel code should not assume one motherboard, timer, interrupt controller, or firmware implementation.
-4. **Driver boundaries:** drivers should register capabilities and communicate through defined I/O contracts.
-5. **Privilege separation:** UI, terminal, and application code belong in user space. Kernel entry points validate all untrusted inputs.
-6. **Incremental compatibility:** compatibility layers translate documented application-facing APIs to Oreboot services; they do not become the kernel itself.
+A familiar shell should provide launcher/search, task switching, window snapping, notifications, system tray, desktop shortcuts and file navigation. Oreboot's Dock/taskbar design remains its own: launcher at the left, app icons centered, status/tray at the right.
 
 ## What this does not claim
 
-This is an architecture study, not a source-code port. It does not claim that Oreboot implements Windows managers, Windows driver compatibility, NT object semantics, Win32, or Windows application execution. Those require independent designs, implementations, tests, and careful compatibility work.
-
-## References
-
-- [Microsoft: Kernel-mode driver architecture design guide](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/)
-- [Microsoft: Windows kernel-mode executive support library](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/windows-kernel-mode-executive-support-library)
-- [Requested repository](https://github.com/jkalter11/windows-7-sources)
+This is an architecture study, not a Windows port. Oreboot does not implement NT kernel semantics, Win32, Direct3D, Windows drivers, .NET runtime support or Windows application execution today.
