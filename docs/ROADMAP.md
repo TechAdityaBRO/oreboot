@@ -13,11 +13,16 @@ Oreboot is experimental. Each milestone should be independently reviewable and t
 ## Phase 1 — bootable kernel
 - [x] Choose native x86_64 UEFI application entry as the initial boot path.
 - [x] Add a minimal UEFI firmware entry-point crate.
-- [ ] Define the UEFI-to-kernel boot information contract.
-- [ ] Add kernel image build and UEFI LoadImage/StartImage or handoff path.
-- [ ] Enter the kernel in a known CPU state.
-- [ ] Print a boot banner to framebuffer or serial.
-- [ ] Boot in QEMU and document the exact command.
+- [x] Define the versioned UEFI-to-kernel boot information contract.
+- [x] Add the first linked-kernel handoff path and ExitBootServices retry.
+- [ ] Load a separate kernel image from the EFI System Partition.
+- [ ] Define and verify the kernel's required CPU state and entry ABI.
+- [ ] Print a boot banner through a framebuffer or serial device.
+- [ ] Pass the QEMU/OVMF handoff test and document the exact command.
+
+The linked-kernel handoff is an early control-transfer proof, not a standalone
+kernel loader. The QEMU job currently needs its OVMF pflash configuration
+verified before this phase can be considered boot-tested.
 
 ## Phase 2 — kernel essentials
 - [ ] Physical and virtual memory management.
@@ -34,17 +39,21 @@ Oreboot is experimental. Each milestone should be independently reviewable and t
 - [ ] Add a minimal init process and core services.
 - [ ] Build filesystem and IPC interfaces.
 
-## Phase 4 — native C3 desktop
+## Phase 4 — native desktop
 - [x] Define C3 desktop state and window operations.
 - [x] Add a caller-owned framebuffer renderer foundation in C3.
 - [x] Add normalized input-event handling at the desktop boundary.
-- [ ] Pin the C3 compiler and add native desktop compile/test CI.
+- [x] Add a native full-width Dock layout prototype.
+- [x] Pin the C3 compiler and add native desktop compile/test CI.
 - [ ] Connect framebuffer discovery and mapping to the native renderer.
 - [ ] Connect keyboard and pointer drivers to normalized desktop events.
 - [ ] Add text/font rendering, damage tracking and cursor rendering.
 - [ ] Add a native compositor loop and window-surface protocol.
-- [ ] Add shell, taskbar, launcher, settings and file manager as native components.
+- [ ] Add launcher, settings and file manager as native components.
 - [ ] Launch native applications through the process service.
+
+The Dock prototype is native framebuffer drawing only. Its app icons and
+system indicators are placeholders until process and device services exist.
 
 ## Phase 5 — compatibility research
 - [x] Define separate Linux, Windows and macOS compatibility tracks.
