@@ -73,6 +73,8 @@ impl<const MAX_REGIONS: usize, const MAX_TRACKED_FRAMES: usize>
                 continue;
             }
             if self.range_count == MAX_REGIONS {
+                self.ranges = [FreeRange::EMPTY; MAX_REGIONS];
+                self.range_count = 0;
                 return Err(AllocError::RegionCapacityExceeded);
             }
             let end = region.end_exclusive().ok_or(AllocError::InvalidFrame)?;
@@ -100,7 +102,7 @@ impl<const MAX_REGIONS: usize, const MAX_TRACKED_FRAMES: usize>
         }
 
         for index in 0..self.range_count {
-            let range = &mut self.ranges[index];
+            let range = self.ranges[index];
             if range.next < range.end {
                 let frame = range.next;
                 let next = frame.checked_add(PAGE_SIZE).ok_or(AllocError::OutOfMemory)?;
@@ -108,7 +110,7 @@ impl<const MAX_REGIONS: usize, const MAX_TRACKED_FRAMES: usize>
                     return Err(AllocError::InvalidFrame);
                 }
                 self.track(frame);
-                range.next = next;
+                self.ranges[index].next = next;
                 return Ok(PhysAddr(frame));
             }
         }
@@ -125,14 +127,13 @@ impl<const MAX_REGIONS: usize, const MAX_TRACKED_FRAMES: usize>
         if !belongs_to_usable_region {
             return Err(AllocError::InvalidFrame);
         }
-        if self.released_count == MAX_TRACKED_FRAMES {
-            return Err(AllocError::FreeListFull);
-        }
-
         let index = self.allocated[..self.allocated_count]
             .iter()
             .position(|&allocated| allocated == frame.0)
             .ok_or(AllocError::FrameNotAllocated)?;
+        if self.released_count == MAX_TRACKED_FRAMES {
+            return Err(AllocError::FreeListFull);
+        }
 
         self.allocated_count -= 1;
         self.allocated[index] = self.allocated[self.allocated_count];
@@ -172,6 +173,7 @@ impl<const MAX_REGIONS: usize, const MAX_TRACKED_FRAMES: usize> Default
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::vec;
     use std::vec::Vec;
 
     fn descriptor(memory_type: u32, base: u64, pages: u64) -> Vec<u8> {
