@@ -57,31 +57,31 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
     let memory_map = unsafe { memory::MemoryMapView::from_boot_info(info) };
     match memory_map {
         Ok(map) => {
-            debugcon("OREBOOT: kernel handoff OK\\n");
-            debugcon("OREBOOT: memory map validated\\n");
+            debugcon("OREBOOT: kernel handoff OK\n");
+            debugcon("OREBOOT: memory map validated\n");
             let _descriptor_count = map.descriptor_count();
 
             // SAFETY: the current kernel is single-core and this allocator is
             // touched only during one-time early initialization.
             let allocator = unsafe { &mut *core::ptr::addr_of_mut!(FRAME_ALLOCATOR) };
             if allocator.initialize(&map).is_err() {
-                debugcon("OREBOOT: physical memory initialization failed\\n");
+                debugcon("OREBOOT: physical memory initialization failed\n");
                 halt_forever();
             }
-            debugcon("OREBOOT: physical memory initialized\\n");
+            debugcon("OREBOOT: physical memory initialized\n");
 
             let frame = match allocator.allocate() {
                 Ok(frame) => frame,
                 Err(_) => {
-                    debugcon("OREBOOT: physical frame allocation failed\\n");
+                    debugcon("OREBOOT: physical frame allocation failed\n");
                     halt_forever();
                 }
             };
             if allocator.release(frame).is_err() {
-                debugcon("OREBOOT: physical frame release failed\\n");
+                debugcon("OREBOOT: physical frame release failed\n");
                 halt_forever();
             }
-            debugcon("OREBOOT: frame allocation/release OK\\n");
+            debugcon("OREBOOT: frame allocation/release OK\n");
         }
         Err(_) => {
             debugcon("OREBOOT: invalid memory map\n");
