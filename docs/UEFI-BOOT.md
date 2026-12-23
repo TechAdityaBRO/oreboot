@@ -27,7 +27,7 @@ refreshes the map and retries once.
 
 ## Remaining work in this milestone
 
-- Load and validate a separate kernel image from the EFI system partition.
+- Establish and validate an explicit kernel mapping and cache policy for the GOP framebuffer before any direct pixel writes.\n- Load and validate a separate kernel image from the EFI system partition.
 - Allocate and copy kernel load segments, then enter its validated entry point.
 - Define and test the final address-space and calling-convention requirements.
 
