@@ -62,7 +62,26 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
         Ok(map) => {
             diagnostic(&serial, serial_ready, "OREBOOT: kernel handoff OK\n");
             diagnostic(&serial, serial_ready, "OREBOOT: memory map validated\n");
-            let _descriptor_count = map.descriptor_count();
+            diagnostic_number(
+                &serial,
+                serial_ready,
+                "OREBOOT: memory-map descriptors=",
+                map.descriptor_count(),
+            );
+            let mut conventional_regions = 0usize;
+            for index in 0..map.descriptor_count() {
+                if let Some(region) = map.region(index) {
+                    if region.kind == memory::RegionKind::Usable {
+                        conventional_regions += 1;
+                    }
+                }
+            }
+            diagnostic_number(
+                &serial,
+                serial_ready,
+                "OREBOOT: conventional regions=",
+                conventional_regions,
+            );
 
             // SAFETY: the current kernel is single-core and this allocator is
             // touched only during one-time early initialization.
@@ -121,6 +140,30 @@ fn diagnostic(serial: &arch::x86_64::SerialPort, serial_ready: bool, message: &s
     if serial_ready {
         let _ = serial.write_str(message);
     }
+}
+
+fn diagnostic_number(
+    serial: &arch::x86_64::SerialPort,
+    serial_ready: bool,
+    prefix: &str,
+    value: usize,
+) {
+    diagnostic(serial, serial_ready, prefix);
+    let mut buffer = [0u8; 20];
+    let mut cursor = buffer.len();
+    let mut remaining = value;
+    loop {
+        cursor -= 1;
+        buffer[cursor] = b'0' + (remaining % 10) as u8;
+        remaining /= 10;
+        if remaining == 0 {
+            break;
+        }
+    }
+    if let Ok(number) = core::str::from_utf8(&buffer[cursor..]) {
+        diagnostic(serial, serial_ready, number);
+    }
+    diagnostic(serial, serial_ready, "\n");
 }
 
 fn debugcon(message: &str) {
