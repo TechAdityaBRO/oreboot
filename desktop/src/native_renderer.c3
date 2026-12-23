@@ -43,17 +43,35 @@ fn void paint_rect(Framebuffer* fb, Rect rect, uint color)
 {
     if (!framebuffer_is_valid(fb) || rect.width <= 0 || rect.height <= 0) return;
 
-    // Reject fully off-screen rectangles before clipping. These comparisons
-    // also keep the negations below away from INT_MIN.
+    // Clip using subtraction rather than x + width, which could overflow.
+    // INT_MIN cannot intersect the screen because width/height are signed int.
     if (rect.x >= fb.width || rect.y >= fb.height ||
-        rect.x <= -fb.width || rect.y <= -fb.height) return;
+        rect.x == (-2147483647 - 1) || rect.y == (-2147483647 - 1)) return;
 
-    int left = rect.x < 0 ? 0 : rect.x;
-    int top = rect.y < 0 ? 0 : rect.y;
+    int left = 0;
+    int top = 0;
     int draw_width = rect.width;
     int draw_height = rect.height;
-    if (rect.x < 0) draw_width -= -rect.x;
-    if (rect.y < 0) draw_height -= -rect.y;
+    if (rect.x < 0)
+    {
+        int clipped = -rect.x;
+        if (draw_width <= clipped) return;
+        draw_width -= clipped;
+    }
+    else
+    {
+        left = rect.x;
+    }
+    if (rect.y < 0)
+    {
+        int clipped = -rect.y;
+        if (draw_height <= clipped) return;
+        draw_height -= clipped;
+    }
+    else
+    {
+        top = rect.y;
+    }
     if (draw_width > fb.width - left) draw_width = fb.width - left;
     if (draw_height > fb.height - top) draw_height = fb.height - top;
     if (draw_width <= 0 || draw_height <= 0) return;
