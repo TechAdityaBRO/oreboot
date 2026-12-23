@@ -98,10 +98,14 @@ impl PageFlags {
     }
 }
 
-/// Backing storage for page tables. allocate_zeroed_table must return a
-/// unique, 4 KiB-aligned physical page whose contents are zeroed and writable
-/// through the store's read/write methods.
-pub trait PageTableStore {
+/// Backing storage for page tables.
+///
+/// # Safety
+/// Implementers must return unique, 4 KiB-aligned physical pages whose
+/// contents are zeroed and remain readable/writable through these methods.
+/// Each physical address must name the exact backing page; indexes must be
+/// bounds-checked and accesses must not alias unrelated storage.
+pub unsafe trait PageTableStore {
     fn allocate_zeroed_table(&mut self) -> Result<PhysAddr, PagingError>;
     fn read_entry(&self, table: PhysAddr, index: usize) -> Option<u64>;
     fn write_entry(
@@ -381,7 +385,7 @@ mod tests {
         }
     }
 
-    impl<const N: usize> PageTableStore for TestStore<N> {
+    // SAFETY: TestStore owns distinct aligned physical-page slots and bounds-checks indexes.\n    unsafe impl<const N: usize> PageTableStore for TestStore<N> {
         fn allocate_zeroed_table(&mut self) -> Result<PhysAddr, PagingError> {
             if self.count == N {
                 return Err(PagingError::OutOfTableMemory);
