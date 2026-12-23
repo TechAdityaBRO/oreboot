@@ -185,6 +185,7 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut EfiSystemTa
             vertical_resolution: graphics.vertical_resolution,
             pixels_per_scan_line: graphics.pixels_per_scan_line,
             pixel_format: graphics.pixel_format,
+            pixel_information: graphics.pixel_information,
         };
 
         let exit = unsafe { ((*services).exit_boot_services)(image, map_key) };
