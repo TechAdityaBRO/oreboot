@@ -4,7 +4,7 @@ module oreboot::desktop;
 // The kernel/display driver supplies a mapped 32-bit framebuffer. This module
 // owns no hardware and never allocates memory; callers provide the buffer.
 const uint COLOR_BACKGROUND = 0xFF121826;
-const uint COLOR_PANEL      = 0xE61C2436;
+const uint COLOR_PANEL      = 0xFF1C2436;
 const uint COLOR_PANEL_EDGE = 0xFF35435A;
 const uint COLOR_WINDOW     = 0xFF202B40;
 const uint COLOR_TITLEBAR   = 0xFF293750;
