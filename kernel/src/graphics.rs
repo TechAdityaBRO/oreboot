@@ -80,6 +80,11 @@ mod tests {
     }
 
     #[test]
+    fn accepts_non_overlapping_bitmasks() {
+        assert_eq!(validate(0x1000, 4096, 8, 8, 8, 2, [0x000f, 0x00f0, 0x0f00, 0]), Ok(()));
+    }
+
+    #[test]
     fn rejects_overlapping_bitmasks() {
         assert_eq!(validate(0x1000, 4096, 8, 8, 8, 2, [0x00ff, 0x0ff0, 0xff00, 0]), Err(FramebufferError::UnsupportedPixelFormat));
     }
