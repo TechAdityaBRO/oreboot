@@ -88,6 +88,8 @@ jobs:
           grep -q "OREBOOT: physical memory initialized" /tmp/oreboot-serial.log
           grep -q "OREBOOT: frame allocation/release OK" /tmp/oreboot-serial.log
           grep -q "OREBOOT: paging features validated" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: memory-map descriptors=" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: conventional regions=" /tmp/oreboot-serial.log
 
   c-kernel:
     name: C kernel ABI tests
