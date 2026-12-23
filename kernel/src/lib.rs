@@ -35,15 +35,34 @@ impl BootInfo {
 
 /// First instruction-level kernel entry after UEFI boot services are gone.
 pub fn kernel_entry(info: &BootInfo) -> ! {
-    if info.magic != BootInfo::MAGIC || info.version != BootInfo::VERSION {
+    if memory::validate_boot_info(info).is_err() {
         debugcon("OREBOOT: invalid boot information\n");
-    } else {
-        debugcon("OREBOOT: kernel handoff OK\n");
+        halt_forever();
     }
 
-    // The first kernel slice deliberately halts after proving control transfer.
+    // SAFETY: the UEFI entry keeps the memory map in static storage across
+    // ExitBootServices and passes its exact size and descriptor metadata.
+    let memory_map = unsafe { memory::MemoryMapView::from_boot_info(info) };
+    match memory_map {
+        Ok(map) => {
+            debugcon("OREBOOT: kernel handoff OK\n");
+            debugcon("OREBOOT: memory map validated\n");
+            let _descriptor_count = map.descriptor_count();
+        }
+        Err(_) => {
+            debugcon("OREBOOT: invalid memory map\n");
+            halt_forever();
+        }
+    }
+
+    // This milestone validates and classifies firmware memory only. Physical
+    // allocation and page-table activation are introduced in later stages.
+    halt_forever()
+}
+
+fn halt_forever() -> ! {
     loop {
-        // SAFETY: this is the terminal idle path of the early x86_64 kernel.
+        // SAFETY: terminal failure/idle path of the early x86_64 kernel.
         unsafe { core::arch::asm!("cli; hlt", options(nomem, nostack)); }
     }
 }
