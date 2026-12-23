@@ -44,6 +44,11 @@ Oreboot is experimental. A checked item means the repository has an implementati
 ## Phase 4 — native desktop
 - [x] C3 desktop state/window-operation foundations.
 - [x] Caller-owned framebuffer renderer foundation.
+- [x] Reject invalid desktop window counts before renderer/input array traversal.
+- [x] Clip off-screen rectangles without signed coordinate-addition overflow; validate framebuffer row-offset arithmetic.
+- [ ] Discover UEFI Graphics Output Protocol and pass a validated framebuffer descriptor through BootInfo.
+- [ ] Map framebuffer memory with appropriate cache attributes before kernel writes.
+- [ ] Connect the software renderer to a kernel-owned display service and compositor loop.
 - [x] Normalized input-event handling boundary.
 - [x] Full-width Dock layout prototype.
 - [ ] Native compositor loop and window-surface protocol.
