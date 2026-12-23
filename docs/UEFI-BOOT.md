@@ -37,3 +37,8 @@ CI builds the UEFI application and boots it under QEMU/OVMF. The handoff test
 passes only when the kernel's `OREBOOT: kernel handoff OK` debugcon marker
 appears. This proves the current linked-kernel handoff, not a standalone
 kernel image loader or a complete OS.
+
+
+## Desktop boundary
+
+The UEFI loader and kernel handoff do not initialize the desktop, .NET, Explorer or Direct3D. Those are later user-space milestones. See [Desktop and graphics architecture](DESKTOP-AND-GRAPHICS.md).
