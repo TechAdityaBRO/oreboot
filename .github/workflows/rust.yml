@@ -75,13 +75,21 @@ jobs:
             -drive format=raw,file=fat:rw:esp \
             -debugcon file:/tmp/oreboot-debug.log \
             -global isa-debugcon.iobase=0xe9 \
-            -display none -serial none -monitor none \
+            -display none -serial file:/tmp/oreboot-serial.log -monitor none \
             -no-reboot -no-shutdown
           status=$?
           set -e
           test "$status" -eq 124
           grep -q "OREBOOT: kernel handoff OK" /tmp/oreboot-debug.log
           grep -q "OREBOOT: memory map validated" /tmp/oreboot-debug.log
+          grep -q "OREBOOT: physical memory initialized" /tmp/oreboot-debug.log
+          grep -q "OREBOOT: frame allocation/release OK" /tmp/oreboot-debug.log
+          grep -q "OREBOOT: kernel entry" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: physical memory initialized" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: frame allocation/release OK" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: paging features validated" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: memory-map descriptors=" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: conventional regions=" /tmp/oreboot-serial.log
 
   c-kernel:
     name: C kernel ABI tests

@@ -3,6 +3,9 @@
 
 //! Early x86_64 kernel foundation.
 
+#[cfg(test)]
+extern crate std;
+
 pub mod arch;
 pub mod driver;
 pub mod fs;
@@ -16,6 +19,15 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const fn version() -> &'static str {
     VERSION
 }
+
+const PMM_MAX_REGIONS: usize = 256;
+const PMM_MAX_TRACKED_FRAMES: usize = 1024;
+
+// The early kernel is single-core; SMP synchronization is a later milestone.
+static mut FRAME_ALLOCATOR: memory::pmm::FrameAllocator<
+    PMM_MAX_REGIONS,
+    PMM_MAX_TRACKED_FRAMES,
+> = memory::pmm::FrameAllocator::new();
 
 /// Stable firmware-independent data passed at the UEFI handoff.
 #[repr(C)]
@@ -35,8 +47,11 @@ impl BootInfo {
 
 /// First instruction-level kernel entry after UEFI boot services are gone.
 pub fn kernel_entry(info: &BootInfo) -> ! {
+    let serial = arch::x86_64::SerialPort::com1();
+    let serial_ready = serial.initialize();
+    diagnostic(&serial, serial_ready, "OREBOOT: kernel entry\n");
     if memory::validate_boot_info(info).is_err() {
-        debugcon("OREBOOT: invalid boot information\n");
+        diagnostic(&serial, serial_ready, "OREBOOT: invalid boot information\n");
         halt_forever();
     }
 
@@ -45,18 +60,71 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
     let memory_map = unsafe { memory::MemoryMapView::from_boot_info(info) };
     match memory_map {
         Ok(map) => {
-            debugcon("OREBOOT: kernel handoff OK\n");
-            debugcon("OREBOOT: memory map validated\n");
-            let _descriptor_count = map.descriptor_count();
+            diagnostic(&serial, serial_ready, "OREBOOT: kernel handoff OK\n");
+            diagnostic(&serial, serial_ready, "OREBOOT: memory map validated\n");
+            diagnostic_number(
+                &serial,
+                serial_ready,
+                "OREBOOT: memory-map descriptors=",
+                map.descriptor_count(),
+            );
+            let mut conventional_regions = 0usize;
+            for index in 0..map.descriptor_count() {
+                if let Some(region) = map.region(index) {
+                    if region.kind == memory::RegionKind::Usable {
+                        conventional_regions += 1;
+                    }
+                }
+            }
+            diagnostic_number(
+                &serial,
+                serial_ready,
+                "OREBOOT: conventional regions=",
+                conventional_regions,
+            );
+
+            // SAFETY: the current kernel is single-core and this allocator is
+            // touched only during one-time early initialization.
+            let allocator = unsafe { &mut *core::ptr::addr_of_mut!(FRAME_ALLOCATOR) };
+            if allocator.initialize(&map).is_err() {
+                diagnostic(&serial, serial_ready, "OREBOOT: physical memory initialization failed\n");
+                halt_forever();
+            }
+            diagnostic(&serial, serial_ready, "OREBOOT: physical memory initialized\n");
+
+            let frame = match allocator.allocate() {
+                Ok(frame) => frame,
+                Err(_) => {
+                    diagnostic(&serial, serial_ready, "OREBOOT: physical frame allocation failed\n");
+                    halt_forever();
+                }
+            };
+            if allocator.release(frame).is_err() {
+                diagnostic(&serial, serial_ready, "OREBOOT: physical frame release failed\n");
+                halt_forever();
+            }
+            diagnostic(&serial, serial_ready, "OREBOOT: frame allocation/release OK\n");
+
+            // Feature discovery is read-only: no NX, CR4 or CR3 state is changed.
+            match unsafe { arch::x86_64::detect_paging_features() } {
+                Ok(features) => {
+                    diagnostic(&serial, serial_ready, "OREBOOT: paging features validated\\n");
+                    if !features.nx_enabled {
+                        diagnostic(&serial, serial_ready, "OREBOOT: NX unavailable or disabled\\n");
+                    }
+                }
+                Err(_) => {
+                    diagnostic(&serial, serial_ready, "OREBOOT: paging features unsupported\\n");
+                }
+            }
         }
         Err(_) => {
-            debugcon("OREBOOT: invalid memory map\n");
+            diagnostic(&serial, serial_ready, "OREBOOT: invalid memory map\n");
             halt_forever();
         }
     }
 
-    // This milestone validates and classifies firmware memory only. Physical
-    // allocation and page-table activation are introduced in later stages.
+    // Page-table construction and activation remain separate later stages.
     halt_forever()
 }
 
@@ -65,6 +133,37 @@ fn halt_forever() -> ! {
         // SAFETY: terminal failure/idle path of the early x86_64 kernel.
         unsafe { core::arch::asm!("cli; hlt", options(nomem, nostack)); }
     }
+}
+
+fn diagnostic(serial: &arch::x86_64::SerialPort, serial_ready: bool, message: &str) {
+    debugcon(message);
+    if serial_ready {
+        let _ = serial.write_str(message);
+    }
+}
+
+fn diagnostic_number(
+    serial: &arch::x86_64::SerialPort,
+    serial_ready: bool,
+    prefix: &str,
+    value: usize,
+) {
+    diagnostic(serial, serial_ready, prefix);
+    let mut buffer = [0u8; 20];
+    let mut cursor = buffer.len();
+    let mut remaining = value;
+    loop {
+        cursor -= 1;
+        buffer[cursor] = b'0' + (remaining % 10) as u8;
+        remaining /= 10;
+        if remaining == 0 {
+            break;
+        }
+    }
+    if let Ok(number) = core::str::from_utf8(&buffer[cursor..]) {
+        diagnostic(serial, serial_ready, number);
+    }
+    diagnostic(serial, serial_ready, "\n");
 }
 
 fn debugcon(message: &str) {
