@@ -52,7 +52,7 @@ pub fn validate(
     if size < required {
         return Err(FramebufferError::FramebufferTooSmall);
     }
-    base.checked_add(required as u64)
+    base.checked_add(size as u64)
         .ok_or(FramebufferError::SizeOverflow)?;
     Ok(())
 }
@@ -69,7 +69,7 @@ mod tests {
     #[test]
     fn rejects_missing_or_invalid_geometry() {
         assert_eq!(validate(0, 4096, 1, 1, 1, 0, [0; 4]), Err(FramebufferError::MissingFramebuffer));
-        assert_eq!(validate(0x1000, 4096, 0, 1, 1, 0), Err(FramebufferError::InvalidDimensions));
+        assert_eq!(validate(0x1000, 4096, 0, 1, 1, 0, [0; 4]), Err(FramebufferError::InvalidDimensions));
         assert_eq!(validate(0x1000, 4096, 10, 10, 9, 0, [0; 4]), Err(FramebufferError::InvalidStride));
     }
 
