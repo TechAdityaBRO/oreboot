@@ -15,11 +15,21 @@ Oreboot is experimental. A checked item means the repository has an implementati
 - [ ] Load a separate kernel image from the EFI System Partition.
 - [ ] Freeze and verify kernel entry CPU-state contract.
 - [ ] Add deterministic serial/framebuffer boot diagnostics.
-- [ ] Pass documented QEMU/OVMF handoff tests.
+- [x] Pass documented QEMU/OVMF linked-handoff and early-memory smoke tests.
 
 ## Phase 2 — kernel essentials
-- [ ] Physical and virtual memory management.
-- [ ] Page permissions and isolated address spaces.
+- [x] Validate UEFI BootInfo and memory-map descriptors.
+- [x] Add bounded 4 KiB physical frame allocation/release from ConventionalMemory only.
+- [x] Add host-side memory-map and frame allocator tests.
+- [x] Verify allocator initialization and allocate/release in QEMU/OVMF.
+- [x] Add COM1 early serial diagnostics with bounded UART polling.
+- [x] Add host-tested four-level page-table map/unmap/translation algorithms.
+- [x] Detect NX/EFER.NXE, physical-address width and active LA57 state without enabling paging features.
+- [ ] Implement a production page-table store backed by safely mapped physical frames.
+- [ ] Establish kernel mappings and activate four-level paging through CR3.
+- [ ] Enforce NX and W^X permissions in active page tables.
+- [ ] Add TLB invalidation and safe page-table reclamation.
+- [ ] Add page permissions and isolated address spaces.
 - [ ] Interrupts, exception reporting and timer.
 - [ ] Scheduler, threads and kernel heap.
 - [ ] Device model and first virtual hardware drivers.
