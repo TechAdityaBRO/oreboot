@@ -331,3 +331,7 @@ application descriptor and capability identifiers for host-side validation and
 cross-language layout checks. They do not implement syscalls, process creation,
 capability enforcement, windows, files, sockets or browser execution. The descriptor
 is intended to be reviewed before it is frozen as a public ABI.
+
+## Graphics roadmap alignment
+
+PGlove's native graphics/window requirements should follow Oreboot's user-mode compositor and rendering contracts. The long-term Direct3D compatibility adapter is a separate Windows-application compatibility feature, not a prerequisite for PGlove's native backend. See [Desktop and graphics architecture](DESKTOP-AND-GRAPHICS.md) for the proposed compositor, GPU backend, motion and performance boundaries.
