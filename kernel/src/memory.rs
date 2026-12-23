@@ -6,6 +6,7 @@
 //! stage can prove that their contents are no longer needed.
 
 pub mod pmm;
+pub mod paging;
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 #[repr(transparent)]
