@@ -31,22 +31,53 @@ struct NativeDesktopInput
 
 fn bool framebuffer_is_valid(Framebuffer* fb)
 {
-    return fb != null && fb.pixels != null && fb.width > 0 &&
-        fb.height > 0 && fb.stride_pixels >= fb.width;
+    if (fb == null || fb.pixels == null || fb.width <= 0 ||
+        fb.height <= 0 || fb.stride_pixels < fb.width) return false;
+
+    // Keep row-offset arithmetic in signed 32-bit range before indexing.
+    // The caller must still provide stride_pixels * height writable pixels.
+    return fb.height <= 2147483647 / fb.stride_pixels;
 }
 
 fn void paint_rect(Framebuffer* fb, Rect rect, uint color)
 {
-    if (!framebuffer_is_valid(fb)) return;
+    if (!framebuffer_is_valid(fb) || rect.width <= 0 || rect.height <= 0) return;
 
-    int left = rect.x < 0 ? 0 : rect.x;
-    int top = rect.y < 0 ? 0 : rect.y;
-    int right = rect.x + rect.width;
-    int bottom = rect.y + rect.height;
-    if (right > fb.width) right = fb.width;
-    if (bottom > fb.height) bottom = fb.height;
-    if (right <= left || bottom <= top) return;
+    // Clip using subtraction rather than x + width, which could overflow.
+    // INT_MIN cannot intersect the screen because width/height are signed int.
+    if (rect.x >= fb.width || rect.y >= fb.height ||
+        rect.x == (-2147483647 - 1) || rect.y == (-2147483647 - 1)) return;
 
+    int left = 0;
+    int top = 0;
+    int draw_width = rect.width;
+    int draw_height = rect.height;
+    if (rect.x < 0)
+    {
+        int clipped = -rect.x;
+        if (draw_width <= clipped) return;
+        draw_width -= clipped;
+    }
+    else
+    {
+        left = rect.x;
+    }
+    if (rect.y < 0)
+    {
+        int clipped = -rect.y;
+        if (draw_height <= clipped) return;
+        draw_height -= clipped;
+    }
+    else
+    {
+        top = rect.y;
+    }
+    if (draw_width > fb.width - left) draw_width = fb.width - left;
+    if (draw_height > fb.height - top) draw_height = fb.height - top;
+    if (draw_width <= 0 || draw_height <= 0) return;
+
+    int right = left + draw_width;
+    int bottom = top + draw_height;
     for (int y = top; y < bottom; y++)
     {
         int row = y * fb.stride_pixels;
@@ -143,7 +174,7 @@ fn void paint_dock(Framebuffer* fb, DesktopState* desktop)
 
 fn void paint_desktop(Framebuffer* fb, DesktopState* desktop)
 {
-    if (!framebuffer_is_valid(fb) || desktop == null) return;
+    if (!framebuffer_is_valid(fb) || !desktop_state_is_valid(desktop)) return;
 
     paint_rect(fb, { .x = 0, .y = 0, .width = fb.width, .height = fb.height }, COLOR_BACKGROUND);
 
@@ -202,7 +233,7 @@ fn void paint_desktop(Framebuffer* fb, DesktopState* desktop)
 // supply events; this function does not read PS/2, USB, or device registers.
 fn void desktop_handle_input(DesktopState* desktop, NativeDesktopInput input)
 {
-    if (desktop == null) return;
+    if (!desktop_state_is_valid(desktop)) return;
 
     if (input.start_pressed)
     {

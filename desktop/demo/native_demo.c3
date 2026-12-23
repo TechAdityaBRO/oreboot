@@ -54,6 +54,42 @@ fn void main()
         return;
     }
 
+    // Malformed window counts must fail closed before array traversal.
+    desktop.window_count = MAX_WINDOWS + 1;
+    demo_pixels[0] = 0xFF010203;
     paint_desktop(&fb, &desktop);
-    io::printn("PASS: C3 shell, full-width Dock, framebuffer and launcher input");
+    if (demo_pixels[0] != 0xFF010203)
+    {
+        io::printn("FAIL: invalid desktop state was rendered");
+        return;
+    }
+
+    // Negative-origin rectangles are clipped without wrapping coordinates.
+    paint_rect(&fb, {
+        .x = -20,
+        .y = -20,
+        .width = 30,
+        .height = 30
+    }, 0xFFAABBCC);
+    if (demo_pixels[0] != 0xFFAABBCC || demo_pixels[10 * 640 + 10] != 0xFF010203)
+    {
+        io::printn("FAIL: negative-origin rectangle clipping is incorrect");
+        return;
+    }
+
+    // A large rectangle starting left of the screen may still intersect it.
+    paint_rect(&fb, {
+        .x = -600,
+        .y = 20,
+        .width = 700,
+        .height = 10
+    }, 0xFF123456);
+    if (demo_pixels[20 * 640] != 0xFF123456 ||
+        demo_pixels[20 * 640 + 100] != 0xFF010203)
+    {
+        io::printn("FAIL: partially visible oversized rectangle was clipped incorrectly");
+        return;
+    }
+
+    io::printn("PASS: C3 shell, Dock, launcher input and renderer bounds checks");
 }
