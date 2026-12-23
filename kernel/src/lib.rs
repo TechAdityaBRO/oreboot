@@ -47,6 +47,7 @@ pub struct BootInfo {
     pub pixels_per_scan_line: u32,
     /// UEFI GOP PixelFormat: RGB=0, BGR=1, bitmask=2, BLT-only=3.
     pub pixel_format: u32,
+    pub pixel_information: [u32; 4],
 }
 
 impl BootInfo {
