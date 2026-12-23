@@ -1,9 +1,9 @@
 //! Early x86_64 architecture support and UART diagnostics.
-
-pub mod idt;
-
+//!
 //! COM1 is initialized for 38400 8N1. Writes use a bounded transmitter-ready
 //! poll so missing or wedged UART hardware cannot hang kernel startup.
+
+pub mod idt;
 
 const COM1_BASE: u16 = 0x3F8;
 const TX_READY: u8 = 1 << 5;
