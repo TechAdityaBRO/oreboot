@@ -35,6 +35,7 @@ pub enum PagingError {
     OutOfTableMemory,
     TableAccessFailed,
     HugePagesUnsupported,
+    AncestorPermissionConflict,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -202,10 +203,9 @@ pub fn map_page<S: PageTableStore>(
             if child.0 % PAGE_SIZE != 0 || child.0 & !address_mask != 0 {
                 return Err(PagingError::InvalidPhysicalAddress);
             }
-            let mut parent_flags = PRESENT | WRITABLE;
-            if flags.is_user() {
-                parent_flags |= USER;
-            }
+            // Upper levels are permissive; leaf entries enforce actual
+            // user/supervisor and write permissions for each mapped page.
+            let parent_flags = PRESENT | WRITABLE | USER;
             store.write_entry(table, *index, child.0 | parent_flags)?;
             table = child;
         } else {
@@ -219,15 +219,13 @@ pub fn map_page<S: PageTableStore>(
             if child == 0 {
                 return Err(PagingError::TableAccessFailed);
             }
-            let mut updated = entry;
-            if flags.is_user() {
-                updated |= USER;
-            }
-            if flags.is_writable() {
-                updated |= WRITABLE;
-            }
-            if updated != entry {
-                store.write_entry(table, *index, updated)?;
+            // Never widen an existing ancestor permission: doing so could
+            // silently expose sibling mappings that rely on the restriction.
+            if flags.is_user() && entry & USER == 0
+                || flags.is_writable() && entry & WRITABLE == 0
+                || flags.is_executable() && entry & NO_EXECUTE != 0
+            {
+                return Err(PagingError::AncestorPermissionConflict);
             }
             table = PhysAddr(child);
         }
@@ -586,6 +584,40 @@ mod tests {
                 features(),
             ),
             Err(PagingError::InvalidVirtualAddress)
+        );
+    }
+
+    #[test]
+    fn refuses_to_widen_existing_ancestor_permissions() {
+        let root = PhysAddr(0x1000);
+        let mut store = TestStore::<4>::with_root(root);
+        let first = 0x4000;
+        map_page(
+            &mut store,
+            root,
+            first,
+            PhysAddr(0x8000),
+            PageFlags::KERNEL_DATA,
+            features(),
+        )
+        .unwrap();
+
+        let root_index = indices(first)[0];
+        let parent = store.read_entry(root, root_index).unwrap();
+        store
+            .write_entry(root, root_index, parent & !USER)
+            .unwrap();
+
+        assert_eq!(
+            map_page(
+                &mut store,
+                root,
+                0x5000,
+                PhysAddr(0x9000),
+                PageFlags::USER_DATA,
+                features(),
+            ),
+            Err(PagingError::AncestorPermissionConflict)
         );
     }
 
