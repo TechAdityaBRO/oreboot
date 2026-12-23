@@ -19,10 +19,12 @@ The EFI application is written to
 ## Handoff contract
 
 The kernel receives a versioned `BootInfo` containing the UEFI memory-map
-pointer, byte length, descriptor size, and descriptor version. The map is
+pointer, byte length, descriptor size, and descriptor version, plus GOP
+framebuffer base/size, resolution, pixel stride, pixel format, and bitmasks. The map is
 owned by the bootloader's static storage and remains available after
 `ExitBootServices`. The kernel must not call UEFI boot services after entry.
 
-The current kernel entry reports success to QEMU's debug console (I/O port
-`0xE9`) and halts. This proves control transfer only; it is not yet a
-separate ELF loader, page-table setup, or a complete operating system.
+The current kernel validates the memory map and GOP metadata, reports the
+framebuffer dimensions over serial/debugcon, and halts. It does not yet map or
+write to the framebuffer. This is not yet a separate ELF loader, page-table
+setup, or a complete operating system.
