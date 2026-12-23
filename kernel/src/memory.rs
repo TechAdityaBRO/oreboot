@@ -132,6 +132,7 @@ pub fn validate_boot_info(info: &crate::BootInfo) -> Result<(), MemoryMapError> 
         info.vertical_resolution,
         info.pixels_per_scan_line,
         info.pixel_format,
+        info.pixel_information,
     )
     .map_err(|_| MemoryMapError::InvalidFramebuffer)
 }
