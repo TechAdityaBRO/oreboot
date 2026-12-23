@@ -1,39 +1,47 @@
-# Oreboot language architecture
+# 🧩 Oreboot language strategy
 
-Oreboot assigns each language a defined subsystem role. This is the current project direction; prototypes are not proof that the corresponding subsystem is complete or bootable.
+This document assigns clear responsibilities to languages. A language choice is not evidence that a subsystem is implemented or bootable.
 
 ## Language map
 
-| Area | Languages | Responsibility |
-| --- | --- | --- |
-| Desktop | C3, Zig, C++ | C3 owns the main shell; Zig supplies selected utilities; C++ supplies rendering and UI infrastructure. |
-| Kernel | C, Zig, x86_64 Assembly | C defines low-level interfaces and selected hardware-facing code; Zig implements selected kernel subsystems; Assembly is limited to CPU-specific entry and transition routines. |
-| Terminal | Rust | Native terminal application and command environment, initially host-side. |
+| Area | Language | Responsibility |
+|---|---|---|
+| Kernel | C, Zig, x86_64 Assembly | Low-level interfaces, selected subsystems and CPU entry/transition routines |
+| Desktop shell | C3 | Main native shell and desktop state |
+| UI/rendering infrastructure | C++ | Windowing, rendering integration and performance-sensitive components |
+| Utilities | Zig | Small systems utilities where useful |
+| Terminal | Rust | Native terminal and command environment |
+| Managed applications | C#/.NET (optional) | Selected user applications and developer tooling after runtime support exists |
 
-## Kernel migration
+## 🧠 Kernel boundary
 
-The repository still contains an early Rust `no_std` kernel and Rust UEFI entry point from the initial bring-up. They are retained as a transitional boot foundation while the C/Zig/Assembly kernel boundary is established. This PR does not silently remove that code or claim that a full migration has occurred.
+The repository retains an early Rust `no_std` kernel/UEFI foundation from initial bring-up. It is transitional code; do not claim that the C/Zig/Assembly migration is complete. The C ABI starter, Zig utility prototype and x86_64 assembly routine are not yet a complete linked kernel.
 
-The new C ABI starter is in `kernel/c/include/oreboot_kernel.h` and `kernel/c/abi.c`. The Zig kernel utility prototype is in `kernel/zig/abi.zig`. The x86_64 assembly halt symbol is in `kernel/arch/x86_64/entry.S`; it is not yet linked into the boot path.
+The kernel must not depend on .NET, C#, C3 UI code, C++ desktop widgets or browser components. Managed runtimes belong in user space.
 
-## Desktop
+## 🖥️ Desktop boundary
 
-C3 remains the main desktop shell language. Zig is used for selected helpers and systems utilities, while C++ is reserved for UI/rendering infrastructure. Components should communicate through small versioned C-compatible interfaces or a future documented user-space service API. UI modules must not access kernel-private structures directly.
+C3 owns the shell/session direction. C++ is reserved for rendering and UI infrastructure; Zig provides selected helpers. Components communicate through small, versioned C-compatible interfaces or documented user-space services. No desktop component may access kernel-private structures directly.
 
-## Terminal
+## .NET / C# policy
 
-Rust is the selected terminal language. The current host-side prototype is in `terminal/src/main.rs`. It supports a small built-in command set and does not execute arbitrary host processes. It is not yet connected to an Oreboot process manager, filesystem, terminal device, or syscall implementation.
+.NET is a useful application-runtime option, not a requirement for the boot path or the desktop's smallest core. Before enabling it, Oreboot needs:
+- stable process, virtual-memory, threading and filesystem APIs;
+- dynamic loading or a supported NativeAOT deployment model;
+- timers, synchronization, networking and exception/runtime support;
+- a documented graphics/windowing bridge;
+- package signing, resource limits and runtime update policy.
+
+Prefer trimmed deployments and measure NativeAOT versus framework-dependent deployment for each app. Do not bundle a full managed runtime into the base image by default. Keep native first-party utilities available on low-memory systems.
 
 ## ABI rules
 
-- Use fixed-width integer types, opaque handles, explicit buffer lengths, and documented ownership/lifetime rules at language boundaries.
-- Keep kernel interfaces versioned and independent of language-runtime object layouts.
-- Do not pass C++ exceptions, STL containers, Zig allocator-owned pointers, or Rust references across the C ABI.
-- Validate all pointers, lengths, and address arithmetic at trust boundaries.
-- Keep CPU-specific Assembly small and covered by architecture-specific tests where possible.
+- Use fixed-width integers, opaque handles and explicit buffer lengths.
+- Document ownership, lifetime, alignment, version and error behavior.
+- Never pass C++ exceptions/STL containers, Zig allocator-owned pointers or managed object references across a C ABI.
+- Validate pointers, lengths and address arithmetic at trust boundaries.
+- Keep Assembly small and architecture-specific.
 
 ## Validation and current limits
 
-The C and Rust host-side prototypes can be checked with their respective toolchains. Zig and Assembly toolchain versions and target flags must be pinned before they are added to mandatory CI. No claim is made that the new components have been compiled, linked, or run in an Oreboot boot image.
-
-The OS is still experimental. These files do not provide a complete kernel, scheduler, memory manager, drivers, compositor, application runtime, or compatibility with Linux, Windows, or macOS applications.
+The Rust and C host-side prototypes can be checked with their toolchains. Zig/Assembly toolchain versions and flags must be pinned before mandatory CI is enabled. No claim is made that .NET, C#, the native desktop or the kernel language migration is currently integrated into a boot image.
