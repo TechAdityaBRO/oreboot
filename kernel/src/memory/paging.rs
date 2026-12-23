@@ -385,7 +385,8 @@ mod tests {
         }
     }
 
-    // SAFETY: TestStore owns distinct aligned physical-page slots and bounds-checks indexes.\n    unsafe impl<const N: usize> PageTableStore for TestStore<N> {
+    // SAFETY: TestStore owns distinct aligned physical-page slots and bounds-checks indexes.
+    unsafe impl<const N: usize> PageTableStore for TestStore<N> {
         fn allocate_zeroed_table(&mut self) -> Result<PhysAddr, PagingError> {
             if self.count == N {
                 return Err(PagingError::OutOfTableMemory);
