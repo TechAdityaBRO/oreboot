@@ -101,3 +101,52 @@ unsafe fn inb(port: u16) -> u8 {
     }
     value
 }
+
+/// Detects paging capabilities without enabling any feature.
+///
+/// # Safety
+/// Must execute at CPL0 because the routine reads CR4 and the EFER MSR.
+pub unsafe fn detect_paging_features(
+) -> Result<crate::memory::paging::PagingFeatures, crate::memory::paging::PagingError> {
+    use crate::memory::paging::{PagingError, PagingFeatures};
+
+    // SAFETY: CPUID is available in x86_64 long mode.
+    let max_extended = unsafe { core::arch::x86_64::__cpuid(0x8000_0000) }.eax;
+    if max_extended < 0x8000_0008 {
+        return Err(PagingError::UnsupportedPhysicalAddressWidth);
+    }
+
+    // SAFETY: the extended CPUID leaves are guarded by the maximum-leaf check.
+    let extended_features = unsafe { core::arch::x86_64::__cpuid(0x8000_0001) };
+    let address_width = unsafe { core::arch::x86_64::__cpuid(0x8000_0008) }.eax as u8;
+    let nx_supported = extended_features.edx & (1 << 20) != 0;
+
+    let efer: u64;
+    let cr4: u64;
+    // SAFETY: CPL0 is required to read EFER and CR4 on x86_64.
+    unsafe {
+        let low: u32;
+        let high: u32;
+        core::arch::asm!(
+            "rdmsr",
+            in("ecx") 0xC000_0080u32,
+            out("eax") low,
+            out("edx") high,
+            options(nomem, nostack),
+        );
+        efer = ((high as u64) << 32) | low as u64;
+        core::arch::asm!(
+            "mov {}, cr4",
+            out(reg) cr4,
+            options(nomem, nostack, preserves_flags),
+        );
+    }
+
+    let features = PagingFeatures {
+        nx_enabled: nx_supported && (efer & (1 << 11) != 0),
+        five_level_active: cr4 & (1 << 12) != 0,
+        physical_address_bits: address_width,
+    };
+    features.validate()?;
+    Ok(features)
+}
