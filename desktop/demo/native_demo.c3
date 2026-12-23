@@ -17,6 +17,12 @@ fn void main()
 
     DesktopState desktop;
     desktop_init(&desktop, 640, 480);
+    if (desktop.dock.width != 640 || desktop.dock.height != 64 || desktop.dock.y != 416)
+    {
+        io::printn("FAIL: full-width Dock geometry is incorrect");
+        return;
+    }
+
     bool created = add_window(&desktop, 1, {
         .x = 72,
         .y = 64,
@@ -35,14 +41,19 @@ fn void main()
         io::printn("FAIL: framebuffer background was not painted");
         return;
     }
+    if (demo_pixels[416 * 640] != 0xFF35435A)
+    {
+        io::printn("FAIL: full-width Dock edge was not painted");
+        return;
+    }
 
     desktop_handle_input(&desktop, { .start_pressed = true });
     if (!desktop.start_menu_open)
     {
-        io::printn("FAIL: Start input did not open the menu");
+        io::printn("FAIL: launcher input did not open the menu");
         return;
     }
 
     paint_desktop(&fb, &desktop);
-    io::printn("PASS: C3 shell, framebuffer renderer, window and Start input");
+    io::printn("PASS: C3 shell, full-width Dock, framebuffer and launcher input");
 }

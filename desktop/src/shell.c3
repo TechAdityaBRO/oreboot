@@ -27,7 +27,7 @@ struct DesktopState
     int focused_window_id;
     int window_count;
     WindowState[MAX_WINDOWS] windows;
-    Rect taskbar;
+    Rect dock;
     Rect start_menu;
 }
 
@@ -38,11 +38,11 @@ fn void desktop_init(DesktopState* desktop, int screen_width, int screen_height)
     desktop.start_menu_open = false;
     desktop.focused_window_id = -1;
     desktop.window_count = 0;
-    desktop.taskbar = taskbar_rect(screen_width, screen_height);
+    desktop.dock = dock_rect(screen_width, screen_height);
 
     desktop.start_menu = {
-        .x = 18,
-        .y = screen_height - 52 - 420,
+        .x = (screen_width - 520) / 2,
+        .y = screen_height - desktop.dock.height - 420,
         .width = 520,
         .height = 420
     };
@@ -115,7 +115,7 @@ fn void maximize_window(DesktopState* desktop, int id)
                 .x = 0,
                 .y = 0,
                 .width = desktop.screen_width,
-                .height = desktop.screen_height - desktop.taskbar.height
+                .height = desktop.screen_height - desktop.dock.height
             };
             focus_window(desktop, id);
         }

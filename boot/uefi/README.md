@@ -1,36 +1,28 @@
-# Oreboot UEFI entry
+# Oreboot UEFI boot stage
 
-This crate builds a minimal x86_64 UEFI application. Firmware loads it as a
-PE/COFF EFI executable and calls `efi_main` using the UEFI calling convention.
+The x86_64 UEFI application now obtains the firmware memory map, exits UEFI
+boot services, and transfers control to the linked Oreboot kernel entry point.
+For this first vertical slice, the kernel is linked into the EFI executable;
+loading a separate kernel image is deliberately not claimed yet.
 
 ## Build
-
-Install the target and build:
 
 ```sh
 rustup target add x86_64-unknown-uefi
 cargo build -p oreboot-uefi --target x86_64-unknown-uefi
 ```
 
-The initial artifact is:
+The EFI application is written to
+`target/x86_64-unknown-uefi/debug/oreboot_uefi.efi`. Place it at
+`EFI/BOOT/BOOTX64.EFI` on a FAT EFI System Partition.
 
-```text
-target/x86_64-unknown-uefi/debug/oreboot_uefi.efi
-```
+## Handoff contract
 
-For removable-media boot, place a copy at:
+The kernel receives a versioned `BootInfo` containing the UEFI memory-map
+pointer, byte length, descriptor size, and descriptor version. The map is
+owned by the bootloader's static storage and remains available after
+`ExitBootServices`. The kernel must not call UEFI boot services after entry.
 
-```text
-EFI/BOOT/BOOTX64.EFI
-```
-
-Then boot the FAT-formatted image or USB device in x86_64 UEFI mode.
-
-## Scope
-
-The current entry point validates that the firmware can launch Oreboot and
-writes a short banner through the UEFI console protocol. It does not yet
-retrieve the memory map, exit boot services, load a separate kernel image,
-initialize hardware, or provide a bootable operating system. Those are later
-milestones. The UEFI ABI structures here are intentionally minimal and should
-be expanded only as required by the next boot-services milestone.
+The current kernel entry reports success to QEMU's debug console (I/O port
+`0xE9`) and halts. This proves control transfer only; it is not yet a
+separate ELF loader, page-table setup, or a complete operating system.

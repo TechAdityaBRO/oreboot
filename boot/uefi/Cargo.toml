@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[dependencies]
+oreboot-kernel = { path = "../../kernel" }
+
 [[bin]]
 name = "oreboot-uefi"
 path = "src/main.rs"

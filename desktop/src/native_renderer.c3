@@ -57,6 +57,90 @@ fn void paint_rect(Framebuffer* fb, Rect rect, uint color)
     }
 }
 
+fn void paint_dock(Framebuffer* fb, DesktopState* desktop)
+{
+    Rect dock = desktop.dock;
+    paint_rect(fb, dock, COLOR_PANEL_EDGE);
+    paint_rect(fb, {
+        .x = dock.x,
+        .y = dock.y + 1,
+        .width = dock.width,
+        .height = dock.height - 1
+    }, COLOR_PANEL);
+
+    // Launcher remains at the left edge; application icons are centered.
+    paint_rect(fb, {
+        .x = 18,
+        .y = dock.y + 13,
+        .width = 38,
+        .height = 38
+    }, COLOR_ACCENT);
+    paint_rect(fb, {
+        .x = 28,
+        .y = dock.y + 23,
+        .width = 18,
+        .height = 18
+    }, COLOR_TEXT);
+
+    int icon_size = 38;
+    int icon_gap = 12;
+    int icon_count = 4;
+    int group_width = icon_count * icon_size + (icon_count - 1) * icon_gap;
+    int icon_x = (fb.width - group_width) / 2;
+    int icon_y = dock.y + 13;
+
+    for (int i = 0; i < icon_count; i++)
+    {
+        int x = icon_x + i * (icon_size + icon_gap);
+        uint icon_color = COLOR_WINDOW;
+        if (i == 0) icon_color = 0xFF2C496D;
+        if (i == 1) icon_color = 0xFF355B50;
+        if (i == 2) icon_color = 0xFF59446E;
+        if (i == 3) icon_color = 0xFF65523A;
+
+        paint_rect(fb, {
+            .x = x,
+            .y = icon_y,
+            .width = icon_size,
+            .height = icon_size
+        }, icon_color);
+        paint_rect(fb, {
+            .x = x + 9,
+            .y = icon_y + 9,
+            .width = 20,
+            .height = 20
+        }, COLOR_TEXT);
+
+        // Small activity marker under each app icon.
+        paint_rect(fb, {
+            .x = x + 16,
+            .y = dock.y + 55,
+            .width = 6,
+            .height = 3
+        }, i < desktop.window_count ? COLOR_ACCENT : COLOR_MUTED);
+    }
+
+    // Minimal system-tray indicators at the right edge.
+    paint_rect(fb, {
+        .x = fb.width - 112,
+        .y = dock.y + 25,
+        .width = 16,
+        .height = 12
+    }, COLOR_MUTED);
+    paint_rect(fb, {
+        .x = fb.width - 84,
+        .y = dock.y + 22,
+        .width = 18,
+        .height = 15
+    }, COLOR_MUTED);
+    paint_rect(fb, {
+        .x = fb.width - 52,
+        .y = dock.y + 24,
+        .width = 30,
+        .height = 13
+    }, COLOR_ACCENT);
+}
+
 fn void paint_desktop(Framebuffer* fb, DesktopState* desktop)
 {
     if (!framebuffer_is_valid(fb) || desktop == null) return;
@@ -94,20 +178,7 @@ fn void paint_desktop(Framebuffer* fb, DesktopState* desktop)
         }
     }
 
-    // Taskbar is rendered by the native shell, not a browser document.
-    paint_rect(fb, desktop.taskbar, COLOR_PANEL_EDGE);
-    paint_rect(fb, {
-        .x = desktop.taskbar.x,
-        .y = desktop.taskbar.y + 1,
-        .width = desktop.taskbar.width,
-        .height = desktop.taskbar.height - 1
-    }, COLOR_PANEL);
-    paint_rect(fb, {
-        .x = 18,
-        .y = desktop.taskbar.y + 9,
-        .width = 34,
-        .height = 34
-    }, COLOR_ACCENT);
+    paint_dock(fb, desktop);
 
     if (desktop.start_menu_open)
     {

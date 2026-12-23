@@ -53,13 +53,13 @@ fn Color secondary_text()
     return color_rgb(166, 180, 201);
 }
 
-fn Rect taskbar_rect(int screen_width, int screen_height)
+fn Rect dock_rect(int screen_width, int screen_height)
 {
-    int taskbar_height = 52;
+    int dock_height = 64;
     return {
         .x = 0,
-        .y = screen_height - taskbar_height,
+        .y = screen_height - dock_height,
         .width = screen_width,
-        .height = taskbar_height
+        .height = dock_height
     };
 }
