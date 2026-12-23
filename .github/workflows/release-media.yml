@@ -3,6 +3,7 @@ name: Build Oreboot boot media
 on:
   pull_request:
   push:
+    branches: [main]
     tags:
       - "v*"
   workflow_dispatch:
@@ -21,7 +22,7 @@ concurrency:
 
 jobs:
   build-media:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     name: Build x86_64 UEFI media
     runs-on: ubuntu-latest
     steps:
@@ -57,25 +58,24 @@ jobs:
             if [[ -n "${VERSION_INPUT}" ]]; then
               VERSION="v${VERSION_INPUT#v}"
             else
-              VERSION="manual-${GITHUB_SHA:0:7}"
+              VERSION="preview-${GITHUB_SHA:0:7}"
             fi
           fi
 
           APP="target/x86_64-unknown-uefi/release/oreboot-uefi.efi"
           test -s "$APP"
 
-          mkdir -p dist iso-root
-          mkdir -p esp-tree/EFI/BOOT
+          mkdir -p dist iso-root esp-tree/EFI/BOOT
           cp "$APP" esp-tree/EFI/BOOT/BOOTX64.EFI
 
-          # A FAT filesystem image is used as the El Torito EFI boot image.
-          truncate -s 512M dist/oreboot-${VERSION}-x86_64-esp.fat
-          mkfs.fat -F 32 -n OREBOOT dist/oreboot-${VERSION}-x86_64-esp.fat
-          mmd -i dist/oreboot-${VERSION}-x86_64-esp.fat ::/EFI
-          mmd -i dist/oreboot-${VERSION}-x86_64-esp.fat ::/EFI/BOOT
-          mcopy -i dist/oreboot-${VERSION}-x86_64-esp.fat esp-tree/EFI/BOOT/BOOTX64.EFI ::/EFI/BOOT/BOOTX64.EFI
+          # FAT image used as the El Torito EFI boot image.
+          truncate -s 512M "dist/oreboot-${VERSION}-x86_64-esp.fat"
+          mkfs.fat -F 32 -n OREBOOT "dist/oreboot-${VERSION}-x86_64-esp.fat"
+          mmd -i "dist/oreboot-${VERSION}-x86_64-esp.fat" ::/EFI
+          mmd -i "dist/oreboot-${VERSION}-x86_64-esp.fat" ::/EFI/BOOT
+          mcopy -i "dist/oreboot-${VERSION}-x86_64-esp.fat" esp-tree/EFI/BOOT/BOOTX64.EFI ::/EFI/BOOT/BOOTX64.EFI
 
-          # Create a GPT USB-style disk image with a real EFI System Partition.
+          # GPT USB-style disk image containing a FAT32 EFI System Partition.
           DISK="dist/oreboot-${VERSION}-x86_64.img"
           truncate -s 512M "$DISK"
           sgdisk --clear --new=1:2048: --typecode=1:EF00 --change-name=1:"OREBOOT ESP" "$DISK"
@@ -105,18 +105,16 @@ jobs:
           rmdir "$MOUNT_DIR"
 
           cat > iso-root/README.txt <<EOF
-          Oreboot ${VERSION} — x86_64 UEFI kernel-handoff preview
+          Oreboot ${VERSION} — x86_64 UEFI bring-up image
 
-          Boot the ISO in a UEFI virtual machine, or write the IMG to a spare USB drive.
-          The removable-media boot path is EFI/BOOT/BOOTX64.EFI.
+          Boot the ISO in a UEFI virtual machine. The IMG is a GPT disk image
+          containing a FAT32 EFI System Partition and can be tested in a VM.
 
-          IMPORTANT: This is an early UEFI entry-point test image, not a complete
-          operating system. The current application prints a firmware banner and
-          returns; it does not load or hand off to the Oreboot kernel yet.
-          Test in a virtual machine. Do not write experimental images to a drive
-          containing important data.
+          This is an early OS development image. It exercises UEFI entry,
+          ExitBootServices and the linked kernel entry path; it is not yet a
+          general-purpose operating system. Hardware support is experimental.
           EOF
-          cp dist/oreboot-${VERSION}-x86_64-esp.fat iso-root/esp.fat
+          cp "dist/oreboot-${VERSION}-x86_64-esp.fat" iso-root/esp.fat
 
           xorriso -as mkisofs \
             -R -J -V OREBOOT \
@@ -127,9 +125,10 @@ jobs:
           cat > dist/BUILD-INFO.txt <<EOF
           Oreboot ${VERSION}
           Target: x86_64 UEFI
-          Entry application: BOOTX64.EFI
+          Entry application: EFI/BOOT/BOOTX64.EFI
           Media: UEFI El Torito ISO and GPT/FAT32 disk image
-          Scope: linked kernel handoff after ExitBootServices; no separate kernel image loader yet.
+          Boot path: UEFI ExitBootServices to linked kernel entry
+          Scope: early bring-up; separate kernel image loader and full OS services are not implemented.
           Source commit: ${GITHUB_SHA}
           EOF
 
@@ -159,7 +158,7 @@ jobs:
         with:
           script: |
             const version = process.env.RELEASE_VERSION;
-            if (!/^\d+\.\d+\.\d+$/.test(version)) {
+            if (!/^\\d+\\.\\d+\\.\\d+$/.test(version)) {
               core.setFailed("Version must use MAJOR.MINOR.PATCH, for example 0.1.0.");
               return;
             }
@@ -185,7 +184,7 @@ jobs:
             });
 
       - name: Publish GitHub Release
-        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
