@@ -35,11 +35,13 @@ Oreboot is experimental. A checked item means the repository has an implementati
 - [ ] Device model and first virtual hardware drivers.
 
 ## Phase 3 — userspace services
+- [x] Add a bounded service registry and lifecycle state machine (metadata only).
 - [ ] Stable syscall ABI and IPC.
 - [ ] Process management and hardened executable loader.
 - [ ] Filesystem, file handles and package trust.
 - [ ] Input, display and networking services.
 - [ ] Capability-based app permissions.
+- [ ] Isolated service processes, service hosting and recovery policies.
 
 ## Phase 4 — native desktop
 - [x] C3 desktop state/window-operation foundations.
