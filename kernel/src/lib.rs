@@ -9,6 +9,7 @@ extern crate std;
 pub mod arch;
 pub mod driver;
 pub mod fs;
+pub mod graphics;
 pub mod memory;
 pub mod process;
 pub mod service;
@@ -30,7 +31,7 @@ static mut FRAME_ALLOCATOR: memory::pmm::FrameAllocator<
     PMM_MAX_TRACKED_FRAMES,
 > = memory::pmm::FrameAllocator::new();
 
-/// Stable firmware-independent data passed at the UEFI handoff.
+/// Firmware-independent data passed at the UEFI handoff.
 #[repr(C)]
 pub struct BootInfo {
     pub magic: u64,
@@ -39,14 +40,22 @@ pub struct BootInfo {
     pub memory_map_size: usize,
     pub descriptor_size: usize,
     pub descriptor_version: u32,
+    pub framebuffer_base: u64,
+    pub framebuffer_size: usize,
+    pub horizontal_resolution: u32,
+    pub vertical_resolution: u32,
+    pub pixels_per_scan_line: u32,
+    /// UEFI GOP PixelFormat: RGB=0, BGR=1, bitmask=2, BLT-only=3.
+    pub pixel_format: u32,
+    pub pixel_information: [u32; 4],
 }
 
 impl BootInfo {
     pub const MAGIC: u64 = 0x4F52_4542_4F4F_5431; // "OREBOOT1"
-    pub const VERSION: u32 = 1;
+    pub const VERSION: u32 = 2;
 }
 
-/// First instruction-level kernel entry after UEFI boot services are gone.
+/// First kernel entry after UEFI boot services are gone.
 pub fn kernel_entry(info: &BootInfo) -> ! {
     let serial = arch::x86_64::SerialPort::com1();
     let serial_ready = serial.initialize();
@@ -56,19 +65,13 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
         halt_forever();
     }
 
-    // SAFETY: the UEFI entry keeps the memory map in static storage across
-    // ExitBootServices and passes its exact size and descriptor metadata.
+    // SAFETY: UEFI keeps the map in static storage across ExitBootServices.
     let memory_map = unsafe { memory::MemoryMapView::from_boot_info(info) };
     match memory_map {
         Ok(map) => {
             diagnostic(&serial, serial_ready, "OREBOOT: kernel handoff OK\n");
             diagnostic(&serial, serial_ready, "OREBOOT: memory map validated\n");
-            diagnostic_number(
-                &serial,
-                serial_ready,
-                "OREBOOT: memory-map descriptors=",
-                map.descriptor_count(),
-            );
+            diagnostic_number(&serial, serial_ready, "OREBOOT: memory-map descriptors=", map.descriptor_count());
             let mut conventional_regions = 0usize;
             for index in 0..map.descriptor_count() {
                 if let Some(region) = map.region(index) {
@@ -77,12 +80,12 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
                     }
                 }
             }
-            diagnostic_number(
-                &serial,
-                serial_ready,
-                "OREBOOT: conventional regions=",
-                conventional_regions,
-            );
+            diagnostic_number(&serial, serial_ready, "OREBOOT: conventional regions=", conventional_regions);
+
+            diagnostic(&serial, serial_ready, "OREBOOT: GOP framebuffer metadata validated\n");
+            diagnostic_number(&serial, serial_ready, "OREBOOT: framebuffer width=", info.horizontal_resolution as usize);
+            diagnostic_number(&serial, serial_ready, "OREBOOT: framebuffer height=", info.vertical_resolution as usize);
+            diagnostic_number(&serial, serial_ready, "OREBOOT: framebuffer stride=", info.pixels_per_scan_line as usize);
 
             // SAFETY: the current kernel is single-core and this allocator is
             // touched only during one-time early initialization.
@@ -114,9 +117,7 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
                         diagnostic(&serial, serial_ready, "OREBOOT: NX unavailable or disabled\n");
                     }
                 }
-                Err(_) => {
-                    diagnostic(&serial, serial_ready, "OREBOOT: paging features unsupported\n");
-                }
+                Err(_) => diagnostic(&serial, serial_ready, "OREBOOT: paging features unsupported\n"),
             }
         }
         Err(_) => {
@@ -125,7 +126,8 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
         }
     }
 
-    // Page-table construction and activation remain separate later stages.
+    // Framebuffer physical mapping and writes are deliberately not attempted
+    // until Oreboot installs and validates its own page tables.
     halt_forever()
 }
 
@@ -157,9 +159,7 @@ fn diagnostic_number(
         cursor -= 1;
         buffer[cursor] = b'0' + (remaining % 10) as u8;
         remaining /= 10;
-        if remaining == 0 {
-            break;
-        }
+        if remaining == 0 { break; }
     }
     if let Ok(number) = core::str::from_utf8(&buffer[cursor..]) {
         diagnostic(serial, serial_ready, number);
@@ -169,8 +169,7 @@ fn diagnostic_number(
 
 fn debugcon(message: &str) {
     for byte in message.bytes() {
-        // QEMU debugcon uses I/O port 0xE9 when configured by the test runner.
-        // SAFETY: writing a byte to the conventional debug console port.
+        // SAFETY: QEMU debugcon uses I/O port 0xE9 when configured by the test runner.
         unsafe {
             core::arch::asm!(
                 "out dx, al",

@@ -100,6 +100,7 @@ pub struct EfiMemoryDescriptor {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MemoryMapError {
     InvalidBootInfo,
+    InvalidFramebuffer,
     NullMemoryMap,
     EmptyMemoryMap,
     MapTooLarge,
@@ -123,8 +124,17 @@ pub fn validate_boot_info(info: &crate::BootInfo) -> Result<(), MemoryMapError> 
         info.memory_map_size,
         info.descriptor_size,
         info.descriptor_version,
+    )?;
+    crate::graphics::validate(
+        info.framebuffer_base,
+        info.framebuffer_size,
+        info.horizontal_resolution,
+        info.vertical_resolution,
+        info.pixels_per_scan_line,
+        info.pixel_format,
+        info.pixel_information,
     )
-    .map(|_| ())
+    .map_err(|_| MemoryMapError::InvalidFramebuffer)
 }
 
 fn validate_map_layout(

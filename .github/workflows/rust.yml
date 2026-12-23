@@ -81,6 +81,7 @@ jobs:
           set -e
           test "$status" -eq 124
           grep -q "OREBOOT: kernel handoff OK" /tmp/oreboot-debug.log
+          grep -q "OREBOOT: GOP framebuffer metadata validated" /tmp/oreboot-debug.log
           grep -q "OREBOOT: memory map validated" /tmp/oreboot-debug.log
           grep -q "OREBOOT: physical memory initialized" /tmp/oreboot-debug.log
           grep -q "OREBOOT: frame allocation/release OK" /tmp/oreboot-debug.log
@@ -89,6 +90,9 @@ jobs:
           grep -q "OREBOOT: frame allocation/release OK" /tmp/oreboot-serial.log
           grep -q "OREBOOT: paging features validated" /tmp/oreboot-serial.log
           grep -q "OREBOOT: memory-map descriptors=" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: GOP framebuffer metadata validated" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: framebuffer width=" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: framebuffer height=" /tmp/oreboot-serial.log
           grep -q "OREBOOT: conventional regions=" /tmp/oreboot-serial.log
 
   c-kernel:
