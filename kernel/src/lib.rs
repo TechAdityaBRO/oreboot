@@ -47,8 +47,11 @@ impl BootInfo {
 
 /// First instruction-level kernel entry after UEFI boot services are gone.
 pub fn kernel_entry(info: &BootInfo) -> ! {
+    let serial = arch::x86_64::SerialPort::com1();
+    let serial_ready = serial.initialize();
+    diagnostic(&serial, serial_ready, "OREBOOT: kernel entry\n");
     if memory::validate_boot_info(info).is_err() {
-        debugcon("OREBOOT: invalid boot information\n");
+        diagnostic(&serial, serial_ready, "OREBOOT: invalid boot information\n");
         halt_forever();
     }
 
@@ -57,40 +60,39 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
     let memory_map = unsafe { memory::MemoryMapView::from_boot_info(info) };
     match memory_map {
         Ok(map) => {
-            debugcon("OREBOOT: kernel handoff OK\n");
-            debugcon("OREBOOT: memory map validated\n");
+            diagnostic(&serial, serial_ready, "OREBOOT: kernel handoff OK\n");
+            diagnostic(&serial, serial_ready, "OREBOOT: memory map validated\n");
             let _descriptor_count = map.descriptor_count();
 
             // SAFETY: the current kernel is single-core and this allocator is
             // touched only during one-time early initialization.
             let allocator = unsafe { &mut *core::ptr::addr_of_mut!(FRAME_ALLOCATOR) };
             if allocator.initialize(&map).is_err() {
-                debugcon("OREBOOT: physical memory initialization failed\n");
+                diagnostic(&serial, serial_ready, "OREBOOT: physical memory initialization failed\n");
                 halt_forever();
             }
-            debugcon("OREBOOT: physical memory initialized\n");
+            diagnostic(&serial, serial_ready, "OREBOOT: physical memory initialized\n");
 
             let frame = match allocator.allocate() {
                 Ok(frame) => frame,
                 Err(_) => {
-                    debugcon("OREBOOT: physical frame allocation failed\n");
+                    diagnostic(&serial, serial_ready, "OREBOOT: physical frame allocation failed\n");
                     halt_forever();
                 }
             };
             if allocator.release(frame).is_err() {
-                debugcon("OREBOOT: physical frame release failed\n");
+                diagnostic(&serial, serial_ready, "OREBOOT: physical frame release failed\n");
                 halt_forever();
             }
-            debugcon("OREBOOT: frame allocation/release OK\n");
+            diagnostic(&serial, serial_ready, "OREBOOT: frame allocation/release OK\n");
         }
         Err(_) => {
-            debugcon("OREBOOT: invalid memory map\n");
+            diagnostic(&serial, serial_ready, "OREBOOT: invalid memory map\n");
             halt_forever();
         }
     }
 
-    // This milestone validates and classifies firmware memory only. Physical
-    // allocation and page-table activation are introduced in later stages.
+    // Page-table construction and activation remain separate later stages.
     halt_forever()
 }
 
@@ -98,6 +100,13 @@ fn halt_forever() -> ! {
     loop {
         // SAFETY: terminal failure/idle path of the early x86_64 kernel.
         unsafe { core::arch::asm!("cli; hlt", options(nomem, nostack)); }
+    }
+}
+
+fn diagnostic(serial: &arch::x86_64::SerialPort, serial_ready: bool, message: &str) {
+    debugcon(message);
+    if serial_ready {
+        let _ = serial.write_str(message);
     }
 }
 
