@@ -1,18 +1,33 @@
-# 🧠 Kernel foundation and milestones
+# Kernel architecture and Milestone 2 status
 
-## Current implemented pieces
+## Implemented foundations
 
-- Early Rust `no_std` kernel/UEFI foundation.
-- Minimal UEFI application.
-- C kernel ABI version and memory-region validation helpers with host-side tests.
-- Zig memory-region/desktop-rectangle utility prototypes.
-- Small x86_64 assembly halt routine not yet linked into the boot path.
+- Rust `no_std` x86_64 kernel entry linked into the current UEFI application.
+- Versioned BootInfo contract and UEFI memory-map handoff after ExitBootServices.
+- Allocation-free validation of memory-map metadata and EFI descriptor prefixes, respecting the firmware descriptor stride.
+- Strict region checks for alignment, page-count multiplication, address overflow and overlapping descriptors.
+- Memory classification that admits only ConventionalMemory to the physical allocator. Loader, boot-services, runtime, ACPI reclaimable, MMIO and unknown types remain unavailable.
+- Fixed-capacity 4 KiB physical frame allocator with allocation tracking, release/reuse and double-release rejection.
+- Kernel startup initializes the allocator and performs an allocate/release smoke test without dereferencing the returned physical address.
+- Bounded COM1 serial output with a UART-presence probe, alongside QEMU debugcon diagnostics.
+- Four-level x86_64 page-table algorithms for 4 KiB map, unmap and translation, with effective permission checks and host-side tests.
+- Read-only CPU paging-feature discovery for NX support, EFER.NXE state, physical-address width and CR4.LA57 state.
 
-## ⚠️ Boot status
+## Explicit limitations
 
-Oreboot is still experimental and is not yet a complete bootable operating system. The current boot path and its exact handoff behavior must be verified against the implementation and CI before being described as complete.
+The current UEFI application still links the kernel into the EFI executable; there is no separate kernel image loader.
 
-The next kernel milestone is a reproducible UEFI-to-kernel handoff with a versioned boot-information structure, memory-map ownership rules and framebuffer/serial information. The kernel must validate every field before use.
+The physical allocator is fixed-capacity and single-core. It does not provide locking, SMP safety, a kernel heap or a production physical-memory direct map. Kernel code, static allocator storage, the BootInfo object and the memory-map buffer remain reserved because they are held in UEFI loader-code/data allocations; this policy is conservative and intentionally does not reclaim those descriptors.
+
+The page-table algorithms use a `PageTableStore` contract. A production store that safely maps physical page-table frames into writable kernel virtual memory has not yet been implemented. Oreboot does not load CR3, enable NX, create user address spaces or enforce page permissions at runtime. No claim of active virtual-memory protection should be made yet.
+
+The early kernel halts after initialization. Interrupt handling, scheduling, user mode, syscalls, process isolation, storage/network drivers and the native desktop are not integrated into the running kernel.
+
+## Boot and diagnostics
+
+The QEMU/OVMF workflow verifies the linked UEFI handoff, BootInfo and memory-map validation, physical allocator initialization, a frame allocation/release cycle, and serial/debugcon diagnostics. Host-side Rust tests exercise malformed maps, frame allocator behavior and four-level page-table algorithms.
+
+A successful QEMU smoke test does not establish compatibility with all UEFI firmware or physical AM5 motherboards.
 
 ## Kernel responsibilities
 
@@ -31,13 +46,12 @@ The kernel should provide mechanisms: memory, scheduling, handles, IPC and devic
 ## Development order
 
 1. Keep host-side C/Rust/Zig prototypes checked by CI.
-2. Freeze the boot-info ABI and memory ownership contract.
-3. Load a freestanding kernel image from the EFI System Partition.
-4. Exit boot services safely and transfer control to the kernel.
-5. Add serial diagnostics and a QEMU/OVMF boot smoke test.
-6. Implement memory management, paging, interrupts and a timer.
-7. Add scheduler, user-mode transition, syscalls and process isolation.
-8. Add filesystem, IPC and driver services.
-9. Only then build the native compositor, shell and applications.
+2. Preserve and validate the BootInfo ABI and memory ownership contract.
+3. Finish a production page-table store and safely establish required kernel mappings.
+4. Activate four-level paging only after validating CPU state and preserving the executing kernel, stack and boot structures.
+5. Add TLB invalidation, interrupt/exception handling and a timer.
+6. Add scheduler, user-mode transition, syscalls and process isolation.
+7. Add filesystem, IPC and driver services.
+8. Only then build the native compositor, shell and applications.
 
 No milestone is complete without implementation evidence and reproducible tests.
