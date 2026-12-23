@@ -1,28 +1,43 @@
-# Kernel foundation and next milestones
+# 🧠 Kernel foundation and milestones
 
 ## Current implemented pieces
 
-- A Rust `no_std` kernel interface crate retained for early bring-up.
-- A minimal UEFI application that prints a firmware-entry banner.
-- C kernel ABI version and memory-region validation helpers, with host-side tests.
-- Zig memory-region and desktop rectangle utility prototypes.
-- A small x86_64 halt routine that is not linked into the boot path.
+- Early Rust `no_std` kernel/UEFI foundation.
+- Minimal UEFI application.
+- C kernel ABI version and memory-region validation helpers with host-side tests.
+- Zig memory-region/desktop-rectangle utility prototypes.
+- Small x86_64 assembly halt routine not yet linked into the boot path.
 
-## Boot milestone still missing
+## ⚠️ Boot status
 
-Oreboot is **not yet a bootable OS**. The UEFI application currently does not obtain the firmware memory map, call `ExitBootServices`, load a kernel image, establish a kernel entry contract, or transfer control to a kernel.
+Oreboot is still experimental and is not yet a complete bootable operating system. The current boot path and its exact handoff behavior must be verified against the implementation and CI before being described as complete.
 
-The next boot milestone is a reproducible UEFI-to-kernel handoff with a versioned boot-information structure containing at least the memory map and framebuffer/console information. The kernel must validate all handoff data before using it.
+The next kernel milestone is a reproducible UEFI-to-kernel handoff with a versioned boot-information structure, memory-map ownership rules and framebuffer/serial information. The kernel must validate every field before use.
+
+## Kernel responsibilities
+
+1. Architecture entry, CPU feature policy and platform abstraction.
+2. Physical/virtual memory management and page permissions.
+3. Interrupts, exceptions and timers.
+4. Scheduler, threads and isolated process address spaces.
+5. Syscall ABI, handles and IPC.
+6. Driver/device interfaces and storage/network foundations.
+7. Security primitives, auditing and resource accounting.
+
+## Desktop and graphics are user space
+
+The kernel should provide mechanisms: memory, scheduling, handles, IPC and device access. The compositor, Explorer shell, graphics API translation, .NET runtime and applications belong in user space. GPU drivers may require privileged components, but desktop policy and UI must not run in the kernel.
 
 ## Development order
 
-1. Keep CI green for host-side C, Rust, and Zig prototypes.
-2. Define the UEFI loader/kernel handoff ABI and memory ownership rules.
+1. Keep host-side C/Rust/Zig prototypes checked by CI.
+2. Freeze the boot-info ABI and memory ownership contract.
 3. Load a freestanding kernel image from the EFI System Partition.
-4. Exit UEFI boot services safely and transfer control to the kernel.
-5. Add serial diagnostics and a QEMU boot smoke test.
-6. Add physical memory management, paging, interrupts, and a timer.
-7. Add scheduler, user-mode transition, syscall boundary, and drivers.
-8. Only then begin a native terminal and graphical desktop runtime.
+4. Exit boot services safely and transfer control to the kernel.
+5. Add serial diagnostics and a QEMU/OVMF boot smoke test.
+6. Implement memory management, paging, interrupts and a timer.
+7. Add scheduler, user-mode transition, syscalls and process isolation.
+8. Add filesystem, IPC and driver services.
+9. Only then build the native compositor, shell and applications.
 
-No stage should be marked complete without automated tests or a reproducible manual verification procedure.
+No milestone is complete without implementation evidence and reproducible tests.
