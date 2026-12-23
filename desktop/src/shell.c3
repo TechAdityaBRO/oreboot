@@ -31,8 +31,16 @@ struct DesktopState
     Rect start_menu;
 }
 
+fn bool desktop_state_is_valid(DesktopState* desktop)
+{
+    return desktop != null && desktop.screen_width > 0 &&
+        desktop.screen_height > 0 && desktop.window_count >= 0 &&
+        desktop.window_count <= MAX_WINDOWS;
+}
+
 fn void desktop_init(DesktopState* desktop, int screen_width, int screen_height)
 {
+    if (desktop == null || screen_width <= 0 || screen_height <= 0) return;
     desktop.screen_width = screen_width;
     desktop.screen_height = screen_height;
     desktop.start_menu_open = false;
@@ -50,12 +58,13 @@ fn void desktop_init(DesktopState* desktop, int screen_width, int screen_height)
 
 fn void toggle_start_menu(DesktopState* desktop)
 {
+    if (!desktop_state_is_valid(desktop)) return;
     desktop.start_menu_open = !desktop.start_menu_open;
 }
 
 fn bool add_window(DesktopState* desktop, int id, Rect bounds)
 {
-    if (desktop.window_count >= MAX_WINDOWS) return false;
+    if (!desktop_state_is_valid(desktop) || desktop.window_count >= MAX_WINDOWS) return false;
 
     WindowState* window = &desktop.windows[desktop.window_count];
     window.id = id;
@@ -76,6 +85,7 @@ fn bool add_window(DesktopState* desktop, int id, Rect bounds)
 
 fn void focus_window(DesktopState* desktop, int id)
 {
+    if (!desktop_state_is_valid(desktop)) return;
     desktop.focused_window_id = id;
 
     for (int i = 0; i < desktop.window_count; i++)
@@ -87,6 +97,7 @@ fn void focus_window(DesktopState* desktop, int id)
 
 fn void minimize_window(DesktopState* desktop, int id)
 {
+    if (!desktop_state_is_valid(desktop)) return;
     for (int i = 0; i < desktop.window_count; i++)
     {
         WindowState* window = &desktop.windows[i];
@@ -105,6 +116,7 @@ fn void minimize_window(DesktopState* desktop, int id)
 
 fn void maximize_window(DesktopState* desktop, int id)
 {
+    if (!desktop_state_is_valid(desktop)) return;
     for (int i = 0; i < desktop.window_count; i++)
     {
         WindowState* window = &desktop.windows[i];
@@ -124,6 +136,7 @@ fn void maximize_window(DesktopState* desktop, int id)
 
 fn void close_window(DesktopState* desktop, int id)
 {
+    if (!desktop_state_is_valid(desktop)) return;
     for (int i = 0; i < desktop.window_count; i++)
     {
         WindowState* window = &desktop.windows[i];
