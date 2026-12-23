@@ -5,6 +5,8 @@
 //! boot-services, ACPI and runtime regions remain unavailable until a later
 //! stage can prove that their contents are no longer needed.
 
+pub mod pmm;
+
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 #[repr(transparent)]
 pub struct PhysAddr(pub u64);
