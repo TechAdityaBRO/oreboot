@@ -21,7 +21,20 @@ impl SerialPort {
         Self { base }
     }
 
-    pub fn initialize(&self) {
+    pub fn initialize(&self) -> bool {
+        // Probe the 16550 scratch register before enabling serial output.
+        // SAFETY: the scratch register is at offset 7 on a 16550-compatible UART.
+        unsafe {
+            outb(self.base + 7, 0xA5);
+            if inb(self.base + 7) != 0xA5 {
+                return false;
+            }
+            outb(self.base + 7, 0x5A);
+            if inb(self.base + 7) != 0x5A {
+                return false;
+            }
+        }
+
         // SAFETY: standard 16550 UART register programming on the selected I/O port.
         unsafe {
             outb(self.base + 1, 0x00); // Disable UART interrupts.
@@ -32,6 +45,7 @@ impl SerialPort {
             outb(self.base + 2, 0xC7); // Enable and clear FIFO.
             outb(self.base + 4, 0x0B); // DTR, RTS and OUT2.
         }
+        true
     }
 
     /// Returns false if the transmitter does not become ready within the bound.
