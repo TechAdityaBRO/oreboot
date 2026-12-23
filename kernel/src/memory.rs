@@ -187,8 +187,8 @@ impl<'a> MemoryMapView<'a> {
     /// info.memory_map_size readable bytes for the lifetime of the result.
     /// The UEFI handoff currently keeps the map in static loader storage.
     pub unsafe fn from_boot_info(
-        info: &crate::BootInfo,
-    ) -> Result<MemoryMapView<'_>, MemoryMapError> {
+        info: &'a crate::BootInfo,
+    ) -> Result<Self, MemoryMapError> {
         validate_boot_info(info)?;
         // SAFETY: guaranteed by this function's caller and checked metadata.
         let bytes = unsafe {
