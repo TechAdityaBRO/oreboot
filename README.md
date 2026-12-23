@@ -50,6 +50,18 @@ oreboot/
 └── docs/                  # architecture, design and roadmap
 ```
 
+## 🧪 Current kernel bring-up
+
+The current branch has a real UEFI-to-kernel linked handoff and a growing memory-management foundation:
+
+- UEFI BootInfo and memory-map metadata are validated in the kernel.
+- Only UEFI ConventionalMemory descriptors are admitted to the bounded 4 KiB frame allocator. Loader, boot-services, runtime, ACPI and MMIO regions remain excluded.
+- Kernel startup performs a physical-frame allocate/release smoke test without dereferencing an unmapped physical address.
+- Early diagnostics are sent to QEMU debugcon and, when detected, COM1 serial.
+- Four-level page-table mapping, unmapping and translation algorithms have host-side tests. They are not yet backed by a production physical-page-table store, and Oreboot does not switch CR3 or activate new page tables yet.
+
+The kernel still halts after early initialization. There is no scheduler, user mode, process isolation, production driver stack or complete desktop. The frame allocator is single-core and has fixed metadata limits. See the [kernel architecture](docs/KERNEL-ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md) for exact boundaries.
+
 ## 🎨 Design principles
 
 | Principle | Direction |
@@ -70,6 +82,7 @@ rustup target add x86_64-unknown-none x86_64-unknown-uefi
 cargo check -p oreboot-uefi --target x86_64-unknown-uefi
 cargo check --workspace
 cargo test -p oreboot-loader-core
+cargo test -p oreboot-kernel --target x86_64-unknown-linux-gnu
 cargo test --manifest-path terminal/Cargo.toml
 ```
 
