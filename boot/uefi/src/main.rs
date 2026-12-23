@@ -139,7 +139,11 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut EfiSystemTa
     }
     // SAFETY: GOP's current mode pointer is valid while boot services remain active.
     let mode = unsafe { &*gop.mode };
-    if mode.info.is_null() || mode.framebuffer_base == 0 || mode.framebuffer_size == 0 {
+    if mode.info.is_null()
+        || mode.size_of_info < core::mem::size_of::<EfiGraphicsOutputModeInformation>()
+        || mode.framebuffer_base == 0
+        || mode.framebuffer_size == 0
+    {
         return EFI_INVALID_PARAMETER;
     }
     // SAFETY: GOP's mode information pointer is valid while boot services remain active.
