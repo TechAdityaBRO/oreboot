@@ -51,3 +51,8 @@ manager, scheduler, driver stack, or full desktop session yet.
 Test the ISO in a UEFI virtual machine first. The IMG is a whole-disk image; writing
 it to a physical drive overwrites that drive. Keep important drives disconnected
 during early experiments.
+
+
+## Desktop scope
+
+Boot-media packaging does not imply that the native desktop, Explorer, GPU acceleration, Direct3D compatibility or .NET runtime are present. Their staged design is documented in [Desktop and graphics architecture](DESKTOP-AND-GRAPHICS.md).
