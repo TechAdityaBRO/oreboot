@@ -77,5 +77,19 @@ fn void main()
         return;
     }
 
+    // A large rectangle starting left of the screen may still intersect it.
+    paint_rect(&fb, {
+        .x = -600,
+        .y = 20,
+        .width = 700,
+        .height = 10
+    }, 0xFF123456);
+    if (demo_pixels[20 * 640] != 0xFF123456 ||
+        demo_pixels[20 * 640 + 100] != 0xFF010203)
+    {
+        io::printn("FAIL: partially visible oversized rectangle was clipped incorrectly");
+        return;
+    }
+
     io::printn("PASS: C3 shell, Dock, launcher input and renderer bounds checks");
 }
