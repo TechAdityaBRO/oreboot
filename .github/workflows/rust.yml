@@ -58,12 +58,18 @@ jobs:
           cp target/x86_64-unknown-uefi/release/oreboot-uefi.efi esp/EFI/BOOT/BOOTX64.EFI
       - name: Boot and verify kernel handoff
         run: |
-          set +e
-          OVMF_CODE="$(find /usr/share -type f -name 'OVMF_CODE*.fd' | head -n 1)"
+          set -euo pipefail
+          OVMF_DIR=/usr/share/OVMF
+          OVMF_CODE="$(find "$OVMF_DIR" -maxdepth 1 -type f -name 'OVMF_CODE_4M.fd' -print -quit)"
+          OVMF_VARS="$(find "$OVMF_DIR" -maxdepth 1 -type f -name 'OVMF_VARS_4M.fd' -print -quit)"
           test -n "$OVMF_CODE"
+          test -n "$OVMF_VARS"
+          cp "$OVMF_VARS" /tmp/OVMF_VARS.fd
+          set +e
           timeout 15s qemu-system-x86_64 \
             -machine q35 -m 256 \
-            -bios "$OVMF_CODE" \
+            -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
+            -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd \
             -drive format=raw,file=fat:rw:esp \
             -debugcon file:/tmp/oreboot-debug.log \
             -global isa-debugcon.iobase=0xe9 \
