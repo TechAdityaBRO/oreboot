@@ -1,48 +1,69 @@
-# Oreboot
+# ✨ Oreboot
 
-**An experimental, open-source operating system project for x86_64.**
+**An experimental, open-source x86_64 operating system — independent, lightweight, and Windows-inspired.**
 
-> **Status:** early development. Oreboot does not yet boot or run third-party applications.
+> 🧪 **Status:** early development. Oreboot is not yet a complete bootable desktop OS and does not run third-party applications.
 
-## Vision
+<div align="center">
 
-- A custom kernel architecture based on C, Zig, and small x86_64 Assembly routines.
-- A staged UEFI boot path for x86_64 hardware and virtual machines.
-- A documented, versioned userspace syscall and service interface.
-- A multi-language desktop: C3 shell, Zig utilities, and C++ UI/rendering components.
-- A native Rust terminal application.
-- Independent Linux, Windows, and macOS application-compatibility research.
+**Own the system. Keep it fast. Make it yours.**
 
-Compatibility is a long-term goal, not a current feature. Recognizing an executable format is not the same as loading or running an application: APIs, libraries, syscalls, services, graphics, and system behavior must also be supported.
+</div>
 
-## Architecture
+## 🚀 Vision
 
-- [Language architecture](docs/LANGUAGE-STRATEGY.md)
+Oreboot aims to combine a compact operating-system core with a polished, familiar desktop:
+
+- 🧠 A small x86_64 kernel with clear C, Zig and Assembly boundaries.
+- 🖥️ An original Fluent-inspired desktop, Dock/taskbar, compositor and native applications.
+- 📁 **Oreboot Explorer** — a native file manager and, eventually, the desktop shell process inspired by the role of Windows `explorer.exe`.
+- 🎮 A layered graphics stack: software rendering first, GPU acceleration next, and a Direct3D compatibility path as a long-term goal.
+- 🧰 Optional .NET/C# application support after the userspace ABI and runtime foundations exist.
+- 🔐 Process isolation, capability-based permissions and signed software/update plans.
+- ⚙️ Low idle resource use, quick startup, and animations that adapt to the available hardware.
+
+Windows is a design and compatibility reference, not the base OS. Oreboot will use original implementations and only reuse external code when its provenance and licence are verified.
+
+## 🧭 Architecture
+
+- [Language strategy](docs/LANGUAGE-STRATEGY.md)
 - [Kernel architecture](docs/KERNEL-ARCHITECTURE.md)
+- [Desktop, Explorer, graphics and .NET plan](docs/DESKTOP-AND-GRAPHICS.md)
 - [Windows architecture study](docs/WINDOWS-ARCHITECTURE-STUDY.md)
 - [Application compatibility](docs/COMPATIBILITY.md)
 - [Reference architecture study](docs/REFERENCE-ARCHITECTURE.md)
 - [ReactOS architecture study](docs/REACTOS-ARCHITECTURE-STUDY.md)
 - [Boot media and releases](docs/BOOT-MEDIA.md)
+- [UEFI boot notes](docs/UEFI-BOOT.md)
 - [PGlove native compatibility](docs/P-GLOVE-COMPATIBILITY.md)
 - [Roadmap](docs/ROADMAP.md)
 
-## Repository layout
+## 🧱 Current repository layout
 
 ```text
 oreboot/
-├── boot/uefi/             # existing Rust UEFI bring-up foundation
-├── compat/loader-core/    # bounded executable-header inspection
-├── compat/pglove-abi/     # experimental app descriptor ABI metadata
-├── desktop/               # C3 shell, Zig helpers, C/C++ UI prototypes
+├── boot/uefi/             # Rust UEFI bring-up foundation
+├── compat/                # bounded executable metadata inspection
+├── desktop/               # early C3/Zig/C++ desktop prototypes
+├── kernel/                # staged kernel foundations
 ├── terminal/              # Rust host-side terminal prototype
-├── docs/
-└── kernel/                # staged C/Zig/Assembly kernel foundations
+└── docs/                  # architecture, design and roadmap
 ```
 
-## Development
+## 🎨 Design principles
 
-The existing UEFI bring-up foundation still uses Rust while the kernel language migration is staged. Install its targets:
+| Principle | Direction |
+|---|---|
+| Visual identity | Original Oreboot branding; Fluent-inspired, not a Windows clone |
+| Motion | Short, purposeful transitions; reduced-motion and low-power modes |
+| Graphics | Software fallback plus optional GPU acceleration |
+| Performance | Lazy services, low idle activity, bounded caches and measurable budgets |
+| Accessibility | Keyboard navigation, scaling, contrast and reduced motion |
+| Security | Least privilege, process isolation and verified package/update paths |
+
+## 🧪 Development
+
+The current UEFI foundation still uses Rust while the kernel language migration is staged:
 
 ```sh
 rustup target add x86_64-unknown-none x86_64-unknown-uefi
@@ -52,12 +73,12 @@ cargo test -p oreboot-loader-core
 cargo test --manifest-path terminal/Cargo.toml
 ```
 
-The UEFI application is an initial firmware-entry proof, not yet a complete bootloader or kernel handoff. The new C, Zig, and Assembly files are starter components and are not yet linked into the boot path.
+The existing prototypes are not proof of a finished kernel, compositor, .NET runtime, Direct3D implementation, or Windows application compatibility.
 
-## Contributing
+## 🤝 Contributing and licensing
 
-Keep changes small, document hardware and ABI assumptions, include reproducible test steps, and verify the provenance and license of external dependencies.
+Keep changes small, document assumptions, add reproducible tests, and verify the provenance and licence of every external dependency. ReactOS is GPL-2.0; its source cannot simply be copied into this Apache-2.0 project without a deliberate licence and distribution decision.
 
-## License
+## 📜 Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
