@@ -1,6 +1,6 @@
 //! Validated UEFI memory-map parsing and address primitives.
 //!
-//! This module deliberately does not allocate memory or modify page tables.
+//! This module parses firmware memory maps and provides physical-memory primitives.
 //! Only conventional memory is classified as immediately usable. Loader,
 //! boot-services, ACPI and runtime regions remain unavailable until a later
 //! stage can prove that their contents are no longer needed.
@@ -258,6 +258,7 @@ pub const fn classify_memory_type(memory_type: u32) -> RegionKind {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::vec;
     use std::vec::Vec;
 
     fn descriptor(memory_type: u32, base: u64, pages: u64) -> Vec<u8> {
