@@ -11,6 +11,7 @@ pub mod driver;
 pub mod fs;
 pub mod memory;
 pub mod process;
+pub mod service;
 pub mod syscall;
 
 /// Kernel version exposed to early diagnostics and boot code.
@@ -108,13 +109,13 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
             // Feature discovery is read-only: no NX, CR4 or CR3 state is changed.
             match unsafe { arch::x86_64::detect_paging_features() } {
                 Ok(features) => {
-                    diagnostic(&serial, serial_ready, "OREBOOT: paging features validated\\n");
+                    diagnostic(&serial, serial_ready, "OREBOOT: paging features validated\n");
                     if !features.nx_enabled {
-                        diagnostic(&serial, serial_ready, "OREBOOT: NX unavailable or disabled\\n");
+                        diagnostic(&serial, serial_ready, "OREBOOT: NX unavailable or disabled\n");
                     }
                 }
                 Err(_) => {
-                    diagnostic(&serial, serial_ready, "OREBOOT: paging features unsupported\\n");
+                    diagnostic(&serial, serial_ready, "OREBOOT: paging features unsupported\n");
                 }
             }
         }
