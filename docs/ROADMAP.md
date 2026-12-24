@@ -69,7 +69,9 @@ Oreboot is experimental. A checked item means the repository has an implementati
 - [ ] Benchmark CPU, GPU and memory costs of every effect.
 
 ## Phase 6 — application runtimes and compatibility
-- [x] Add bounded, allocation-free OAR v1 bytecode validation and interpreter core with host tests.\n- [ ] Add OAR process host, package loader and capability-mediated host calls after user mode/syscalls/IPC exist.\n- [ ] Optional .NET/NativeAOT runtime feasibility study.
+- [x] Add bounded, allocation-free OAR v1 bytecode validation and interpreter core with host tests.
+- [ ] Add OAR process host, package loader and capability-mediated host calls after user mode/syscalls/IPC exist.
+- [ ] Optional .NET/NativeAOT runtime feasibility study.
 - [ ] PE loading and selected Win32 APIs.
 - [ ] Direct3D translation research and prototype.
 - [ ] Linux ELF/syscall compatibility subset.
