@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["kernel", "compat/loader-core", "compat/pglove-abi", "boot/uefi", "security/crypto-core"]
+members = ["kernel", "compat/loader-core", "compat/pglove-abi", "boot/uefi", "security/crypto-core", "runtime/oar-core"]
 exclude = ["terminal"]
 
 [workspace.package]
