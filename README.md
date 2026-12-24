@@ -16,7 +16,7 @@ Oreboot aims to combine a compact operating-system core with a polished, familia
 
 - 🧠 A small x86_64 kernel with clear C, Zig and Assembly boundaries.
 - 🖥️ An original Fluent-inspired desktop, Dock/taskbar, compositor and native applications.
-- 📁 **Oreboot Explorer** — a native file manager and, eventually, the desktop shell process inspired by the role of Windows `explorer.exe`.
+- 📁 **Oreboot Explorer** — a native file manager with familiar `C:\\`, `D:\\` and removable-volume views, backed by a real VFS and filesystem drivers.
 - 🎮 A layered graphics stack: software rendering first, GPU acceleration next, and a Direct3D compatibility path as a long-term goal.
 - 🧰 Optional .NET/C# application support after the userspace ABI and runtime foundations exist.
 - 🔐 Process isolation, capability-based permissions and signed software/update plans.
@@ -27,7 +27,8 @@ Windows is a design and compatibility reference, not the base OS. Oreboot will u
 ## 🧭 Architecture
 
 - [Language strategy](docs/LANGUAGE-STRATEGY.md)
-- [Kernel architecture](docs/KERNEL-ARCHITECTURE.md)\n- [Execution stack: CPU, kernel, drivers, services and desktop](docs/EXECUTION-AND-USERSPACE.md)
+- [Kernel architecture](docs/KERNEL-ARCHITECTURE.md)
+- [Storage, volumes and filesystem architecture](docs/STORAGE-AND-FILESYSTEM.md)\n- [Execution stack: CPU, kernel, drivers, services and desktop](docs/EXECUTION-AND-USERSPACE.md)
 - [Desktop, Explorer, graphics and .NET plan](docs/DESKTOP-AND-GRAPHICS.md)
 - [Windows architecture study](docs/WINDOWS-ARCHITECTURE-STUDY.md)
 - [Application compatibility](docs/COMPATIBILITY.md)
