@@ -60,12 +60,17 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
     let serial = arch::x86_64::SerialPort::com1();
     let serial_ready = serial.initialize();
     diagnostic(&serial, serial_ready, "OREBOOT: kernel entry\n");
-    // SAFETY: kernel_entry runs at CPL0, before any code enables interrupts.
-    if unsafe { arch::x86_64::idt::install_exception_handlers() }.is_err() {
-        diagnostic(&serial, serial_ready, "OREBOOT: exception IDT installation failed\n");
-        halt_forever();
+    // Exception entry and IDT loading use privileged instructions and are
+    // available only in the bare-metal build, never in host-side unit tests.
+    #[cfg(target_os = "none")]
+    {
+        // SAFETY: kernel_entry runs at CPL0, before any code enables interrupts.
+        if unsafe { arch::x86_64::idt::install_exception_handlers() }.is_err() {
+            diagnostic(&serial, serial_ready, "OREBOOT: exception IDT installation failed\n");
+            halt_forever();
+        }
+        diagnostic(&serial, serial_ready, "OREBOOT: exception IDT installed\n");
     }
-    diagnostic(&serial, serial_ready, "OREBOOT: exception IDT installed\n");
     if memory::validate_boot_info(info).is_err() {
         diagnostic(&serial, serial_ready, "OREBOOT: invalid boot information\n");
         halt_forever();
