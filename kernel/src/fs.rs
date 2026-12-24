@@ -81,7 +81,7 @@ impl<const N: usize> MountTable<N> {
 
     pub fn unmount(&mut self, letter: DriveLetter) -> Result<VolumeId, MountError> {
         let slot = self.entries.iter_mut()
-            .find(|entry| entry.map(|(l, _)| l) == Some(letter))
+            .find(|entry| entry.as_ref().map(|(l, _)| *l) == Some(letter))
             .ok_or(MountError::NotMounted)?;
         let (_, volume) = slot.take().ok_or(MountError::NotMounted)?;
         Ok(volume)
