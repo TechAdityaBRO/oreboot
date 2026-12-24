@@ -9,8 +9,8 @@ browser-based desktop demo.
 - `src/shell.c3`: desktop/window state and shell actions.
 - `src/theme.c3`: native desktop geometry and palette, including the
   full-width 64-pixel Dock.
-- `src/native_renderer.c3`: clipped 32-bit framebuffer drawing for windows,
-  the full-width Dock, launcher and Start panel.
+- `src/native_renderer.c3`: clipped 32-bit framebuffer drawing for layered windows,
+  title controls, resize grips, the full-width Dock and launcher panel.
 - `cpp/window_manager.cpp`: C++ window lifecycle and focus management.
 - `include/oreboot/ui_abi.h` and `c/ui_abi.c`: shared C ABI.
 
@@ -23,8 +23,8 @@ status require the future process and device services.
 
 See `desktop/demo/` for C3 framebuffer and C++ window-manager smoke demos.
 CI pins C3 compiler v0.8.7, compiles and runs the C3 renderer demo, and
-compiles and runs the C++ demo with strict warnings. The C3 demo checks the
-Dock's full-width geometry and framebuffer output.
+compiles and runs the C++ demo with strict warnings. The C3 demo checks Dock geometry, framebuffer bounds, launcher input, window
+dragging, resizing and title-bar controls.
 
 ## Current limitations
 
