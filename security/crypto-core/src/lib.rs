@@ -108,7 +108,10 @@ mod tests {
 
     #[test]
     fn ed25519_rejects_invalid_public_key() {
-        let public_key = [0xff; ED25519_PUBLIC_KEY_SIZE];
+        // y = 2 is a canonical encoding that does not decompress to an
+        // Edwards25519 point. All-0xff is accepted under ZIP-215 decoding.
+        let mut public_key = [0u8; ED25519_PUBLIC_KEY_SIZE];
+        public_key[0] = 2;
         let signature = [0u8; ED25519_SIGNATURE_SIZE];
         assert_eq!(
             verify_ed25519(&public_key, &signature, b""),
