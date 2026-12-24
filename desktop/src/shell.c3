@@ -79,7 +79,8 @@ fn void toggle_start_menu(DesktopState* desktop)
 
 fn bool add_window(DesktopState* desktop, int id, Rect bounds)
 {
-    if (!desktop_state_is_valid(desktop) || desktop.window_count >= MAX_WINDOWS ||\n        bounds.width < 220 || bounds.height < 140) return false;
+    if (!desktop_state_is_valid(desktop) || desktop.window_count >= MAX_WINDOWS ||
+        bounds.width < 220 || bounds.height < 140) return false;
 
     WindowState* window = &desktop.windows[desktop.window_count];
     window.id = id;
