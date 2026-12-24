@@ -36,6 +36,7 @@ pub enum PagingError {
     TableAccessFailed,
     HugePagesUnsupported,
     AncestorPermissionConflict,
+    AliasedTableFrame,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -195,6 +196,12 @@ pub fn map_page<S: PageTableStore>(
     let address_mask = features.address_mask();
     let mut table = root;
 
+    // Track the active walk ancestry so a faulty store or corrupted table
+    // cannot create a self-reference or a cycle in the page-table tree.
+    let mut ancestors = [0u64; 4];
+    ancestors[0] = root.0;
+    let mut ancestor_count = 1usize;
+
     for index in indexes.iter().take(3) {
         let entry = store
             .read_entry(table, *index)
@@ -205,10 +212,15 @@ pub fn map_page<S: PageTableStore>(
             if child.0 % PAGE_SIZE != 0 || child.0 & !address_mask != 0 {
                 return Err(PagingError::InvalidPhysicalAddress);
             }
+            if ancestors[..ancestor_count].contains(&child.0) {
+                return Err(PagingError::AliasedTableFrame);
+            }
             // Upper levels are permissive; leaf entries enforce actual
             // user/supervisor and write permissions for each mapped page.
             let parent_flags = PRESENT | WRITABLE | USER;
             store.write_entry(table, *index, child.0 | parent_flags)?;
+            ancestors[ancestor_count] = child.0;
+            ancestor_count += 1;
             table = child;
         } else {
             if entry & HUGE_PAGE != 0 {
@@ -221,6 +233,11 @@ pub fn map_page<S: PageTableStore>(
             if child == 0 {
                 return Err(PagingError::TableAccessFailed);
             }
+            if ancestors[..ancestor_count].contains(&child) {
+                return Err(PagingError::AliasedTableFrame);
+            }
+            ancestors[ancestor_count] = child;
+            ancestor_count += 1;
             // Never widen an existing ancestor permission: doing so could
             // silently expose sibling mappings that rely on the restriction.
             if flags.is_user() && entry & USER == 0
@@ -480,6 +497,42 @@ mod tests {
         assert!(translation.user);
         assert!(translation.writable);
         assert!(!translation.executable);
+    }
+
+    #[test]
+    fn rejects_page_table_frames_that_alias_the_walk_ancestry() {
+        let root = PhysAddr(0x1000);
+        let mut store = TestStore::<4>::with_root(root);
+        // Simulate a broken allocator returning the root frame as a child.
+        store.next_physical = root.0;
+
+        assert_eq!(
+            map_page(
+                &mut store,
+                root,
+                0x4000,
+                PhysAddr(0x8000),
+                PageFlags::KERNEL_DATA,
+                features(),
+            ),
+            Err(PagingError::AliasedTableFrame)
+        );
+
+        // Also reject a pre-existing self-referential parent entry.
+        let mut corrupted = TestStore::<4>::with_root(root);
+        let root_index = indices(0x4000)[0];
+        corrupted.write_entry(root, root_index, root.0 | PRESENT | WRITABLE).unwrap();
+        assert_eq!(
+            map_page(
+                &mut corrupted,
+                root,
+                0x4000,
+                PhysAddr(0x8000),
+                PageFlags::KERNEL_DATA,
+                features(),
+            ),
+            Err(PagingError::AliasedTableFrame)
+        );
     }
 
     #[test]
