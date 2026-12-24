@@ -54,6 +54,78 @@ fn void main()
         return;
     }
 
+    // Dragging a title bar moves the native window while the pointer is held.
+    desktop_handle_input(&desktop, {
+        .pointer_x = 100, .pointer_y = 70,
+        .primary_pressed = true, .primary_down = true
+    });
+    desktop_handle_input(&desktop, {
+        .pointer_x = 140, .pointer_y = 110,
+        .primary_down = true
+    });
+    desktop_handle_input(&desktop, { .primary_released = true });
+    if (desktop.windows[0].bounds.x != 112 || desktop.windows[0].bounds.y != 104)
+    {
+        io::printn("FAIL: title-bar dragging did not move the window");
+        return;
+    }
+
+    // Bottom-right grip resizes the active window.
+    desktop_handle_input(&desktop, {
+        .pointer_x = 520, .pointer_y = 380,
+        .primary_pressed = true, .primary_down = true
+    });
+    desktop_handle_input(&desktop, {
+        .pointer_x = 560, .pointer_y = 410,
+        .primary_down = true
+    });
+    desktop_handle_input(&desktop, { .primary_released = true });
+    if (desktop.windows[0].bounds.width != 448 || desktop.windows[0].bounds.height != 306)
+    {
+        io::printn("FAIL: resize grip did not resize the window");
+        return;
+    }
+
+    // Maximize toggles back to the original window bounds.
+    desktop_handle_input(&desktop, {
+        .pointer_x = desktop.windows[0].bounds.x + desktop.windows[0].bounds.width - 50,
+        .pointer_y = desktop.windows[0].bounds.y + 16,
+        .primary_pressed = true
+    });
+    if (desktop.windows[0].mode != WindowMode.MAXIMIZED)
+    {
+        io::printn("FAIL: maximize control did not maximize the window");
+        return;
+    }
+    desktop_handle_input(&desktop, {
+        .pointer_x = 590, .pointer_y = 16,
+        .primary_pressed = true
+    });
+    if (desktop.windows[0].mode != WindowMode.NORMAL ||
+        desktop.windows[0].bounds.width != 448)
+    {
+        io::printn("FAIL: maximize control did not restore the window");
+        return;
+    }
+
+    // Minimize and close controls update the window lifecycle state.
+    desktop_handle_input(&desktop, {
+        .pointer_x = desktop.windows[0].bounds.x + desktop.windows[0].bounds.width - 84,
+        .pointer_y = desktop.windows[0].bounds.y + 16,
+        .primary_pressed = true
+    });
+    if (desktop.windows[0].mode != WindowMode.MINIMIZED)
+    {
+        io::printn("FAIL: minimize control did not minimize the window");
+        return;
+    }
+    close_window(&desktop, 1);
+    if (desktop.windows[0].mode != WindowMode.CLOSED)
+    {
+        io::printn("FAIL: close operation did not close the window");
+        return;
+    }
+
     // Malformed window counts must fail closed before array traversal.
     desktop.window_count = MAX_WINDOWS + 1;
     demo_pixels[0] = 0xFF010203;
@@ -91,5 +163,5 @@ fn void main()
         return;
     }
 
-    io::printn("PASS: C3 shell, Dock, launcher input and renderer bounds checks");
+    io::printn("PASS: native Dock, launcher, window drag/resize/controls and renderer bounds checks");
 }
