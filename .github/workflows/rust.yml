@@ -85,11 +85,13 @@ jobs:
           set -e
           test "$status" -eq 124
           grep -q "OREBOOT: kernel handoff OK" /tmp/oreboot-debug.log
+          grep -q "OREBOOT: exception IDT installed" /tmp/oreboot-debug.log
           grep -q "OREBOOT: GOP framebuffer metadata validated" /tmp/oreboot-debug.log
           grep -q "OREBOOT: memory map validated" /tmp/oreboot-debug.log
           grep -q "OREBOOT: physical memory initialized" /tmp/oreboot-debug.log
           grep -q "OREBOOT: frame allocation/release OK" /tmp/oreboot-debug.log
           grep -q "OREBOOT: kernel entry" /tmp/oreboot-serial.log
+          grep -q "OREBOOT: exception IDT installed" /tmp/oreboot-serial.log
           grep -q "OREBOOT: physical memory initialized" /tmp/oreboot-serial.log
           grep -q "OREBOOT: frame allocation/release OK" /tmp/oreboot-serial.log
           grep -q "OREBOOT: paging features validated" /tmp/oreboot-serial.log
