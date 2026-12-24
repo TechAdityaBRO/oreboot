@@ -227,7 +227,7 @@ mod tests {
 
 // CPU exceptions use a normalized stack frame: every stub places a vector
 // and an error-code slot before entering the common register-saving path.
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "uefi"))]
 core::arch::global_asm!(r#"
 .macro OREBOOT_ISR_NOERR n
 .global oreboot_isr_\n
@@ -306,7 +306,7 @@ oreboot_isr_common:
     jmp 1b
 "#);
 
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "uefi"))]
 #[repr(C)]
 struct ExceptionFrame {
     r15: u64,
@@ -331,7 +331,7 @@ struct ExceptionFrame {
     flags: u64,
 }
 
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "uefi"))]
 extern "C" {
     fn oreboot_isr_0();
     fn oreboot_isr_1();
@@ -367,14 +367,14 @@ extern "C" {
     fn oreboot_isr_31();
 }
 
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "uefi"))]
 static mut EXCEPTION_IDT: Idt = Idt::new();
 
 /// Installs fatal CPU-exception gates and loads the IDTR.
 ///
 /// External IRQs remain disabled; this is deliberately not a timer or
 /// scheduler implementation. The current firmware code segment is reused.
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "uefi"))]
 ///
 /// # Safety
 /// Must run once at CPL0 before enabling interrupts. The current UEFI code
@@ -391,22 +391,22 @@ pub unsafe fn install_exception_handlers() -> Result<(), IdtError> {
     }
 
     let handlers: [usize; 32] = [
-        oreboot_isr_0 as usize, oreboot_isr_1 as usize,
-        oreboot_isr_2 as usize, oreboot_isr_3 as usize,
-        oreboot_isr_4 as usize, oreboot_isr_5 as usize,
-        oreboot_isr_6 as usize, oreboot_isr_7 as usize,
-        oreboot_isr_8 as usize, oreboot_isr_9 as usize,
-        oreboot_isr_10 as usize, oreboot_isr_11 as usize,
-        oreboot_isr_12 as usize, oreboot_isr_13 as usize,
-        oreboot_isr_14 as usize, oreboot_isr_15 as usize,
-        oreboot_isr_16 as usize, oreboot_isr_17 as usize,
-        oreboot_isr_18 as usize, oreboot_isr_19 as usize,
-        oreboot_isr_20 as usize, oreboot_isr_21 as usize,
-        oreboot_isr_22 as usize, oreboot_isr_23 as usize,
-        oreboot_isr_24 as usize, oreboot_isr_25 as usize,
-        oreboot_isr_26 as usize, oreboot_isr_27 as usize,
-        oreboot_isr_28 as usize, oreboot_isr_29 as usize,
-        oreboot_isr_30 as usize, oreboot_isr_31 as usize,
+        oreboot_isr_0 as *const () as usize, oreboot_isr_1 as *const () as usize,
+        oreboot_isr_2 as *const () as usize, oreboot_isr_3 as *const () as usize,
+        oreboot_isr_4 as *const () as usize, oreboot_isr_5 as *const () as usize,
+        oreboot_isr_6 as *const () as usize, oreboot_isr_7 as *const () as usize,
+        oreboot_isr_8 as *const () as usize, oreboot_isr_9 as *const () as usize,
+        oreboot_isr_10 as *const () as usize, oreboot_isr_11 as *const () as usize,
+        oreboot_isr_12 as *const () as usize, oreboot_isr_13 as *const () as usize,
+        oreboot_isr_14 as *const () as usize, oreboot_isr_15 as *const () as usize,
+        oreboot_isr_16 as *const () as usize, oreboot_isr_17 as *const () as usize,
+        oreboot_isr_18 as *const () as usize, oreboot_isr_19 as *const () as usize,
+        oreboot_isr_20 as *const () as usize, oreboot_isr_21 as *const () as usize,
+        oreboot_isr_22 as *const () as usize, oreboot_isr_23 as *const () as usize,
+        oreboot_isr_24 as *const () as usize, oreboot_isr_25 as *const () as usize,
+        oreboot_isr_26 as *const () as usize, oreboot_isr_27 as *const () as usize,
+        oreboot_isr_28 as *const () as usize, oreboot_isr_29 as *const () as usize,
+        oreboot_isr_30 as *const () as usize, oreboot_isr_31 as *const () as usize,
     ];
 
     let table = unsafe { &mut *core::ptr::addr_of_mut!(EXCEPTION_IDT) };
@@ -432,7 +432,7 @@ pub unsafe fn install_exception_handlers() -> Result<(), IdtError> {
     Ok(())
 }
 
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "uefi"))]
 #[no_mangle]
 extern "C" fn oreboot_exception_dispatch(frame: *const ExceptionFrame) -> ! {
     // The assembly entry owns this stack frame and never returns from it.
@@ -451,7 +451,7 @@ extern "C" fn oreboot_exception_dispatch(frame: *const ExceptionFrame) -> ! {
     }
 }
 
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "uefi"))]
 fn exception_write(
     serial: &crate::arch::x86_64::SerialPort,
     ready: bool,
@@ -472,7 +472,7 @@ fn exception_write(
     }
 }
 
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "uefi"))]
 fn exception_write_number(
     serial: &crate::arch::x86_64::SerialPort,
     ready: bool,
@@ -491,7 +491,7 @@ fn exception_write_number(
     }
 }
 
-#[cfg(target_os = "none")]
+#[cfg(any(target_os = "none", target_os = "uefi"))]
 fn exception_write_hex(
     serial: &crate::arch::x86_64::SerialPort,
     ready: bool,

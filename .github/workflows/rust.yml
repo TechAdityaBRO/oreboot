@@ -33,7 +33,11 @@ jobs:
         run: cargo check -p oreboot-crypto-core --target x86_64-unknown-none
       - name: Test PGlove ABI contract (host target)
         run: cargo test -p oreboot-pglove-abi --target x86_64-unknown-linux-gnu
-      - name: Test OAR bytecode runtime core\n        run: cargo test -p oreboot-oar-core --target x86_64-unknown-linux-gnu\n      - name: Check OAR bytecode runtime core is no_std compatible\n        run: cargo check -p oreboot-oar-core --target x86_64-unknown-none\n      - name: Test host-side compatibility parser
+      - name: Test OAR bytecode runtime core
+        run: cargo test -p oreboot-oar-core --target x86_64-unknown-linux-gnu
+      - name: Check OAR bytecode runtime core is no_std compatible
+        run: cargo check -p oreboot-oar-core --target x86_64-unknown-none
+      - name: Test host-side compatibility parser
         run: cargo test -p oreboot-loader-core --target x86_64-unknown-linux-gnu
       - name: Check bare-metal kernel foundation
         run: cargo check -p oreboot-kernel --target x86_64-unknown-none
