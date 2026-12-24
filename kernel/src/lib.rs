@@ -62,7 +62,7 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
     diagnostic(&serial, serial_ready, "OREBOOT: kernel entry\n");
     // Exception entry and IDT loading use privileged instructions and are
     // available only in the bare-metal build, never in host-side unit tests.
-    #[cfg(target_os = "none")]
+    #[cfg(any(target_os = "none", target_os = "uefi"))]
     {
         // SAFETY: kernel_entry runs at CPL0, before any code enables interrupts.
         if unsafe { arch::x86_64::idt::install_exception_handlers() }.is_err() {
