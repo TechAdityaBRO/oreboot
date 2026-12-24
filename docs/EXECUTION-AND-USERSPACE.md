@@ -66,7 +66,7 @@ Services communicate through versioned IPC messages and handles. They do not cal
 
 ### Gate E — desktop and runtimes
 - Start explorer.exe as an ordinary user process.
-- Add OAR native app launching, then its optional bytecode VM.
+- Integrate the OAR v1 bytecode core into a user-mode process host after process loading, syscalls and capability-mediated IPC exist.
 - Add network services, C++ SDK/runtime support and .NET hosting as separate, testable projects.
 
 ## Security and reliability requirements
