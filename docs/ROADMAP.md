@@ -35,6 +35,19 @@ Oreboot is experimental. A checked item means the repository has an implementati
 - [ ] Scheduler, threads and kernel heap.
 - [ ] Device model and first virtual hardware drivers.
 
+## Phase 2.5 — storage and filesystems
+- [ ] Block-device request interface and device identity.
+- [ ] GPT parser with CRC, bounds and malformed-image tests.
+- [ ] Volume manager with stable volume IDs and removable-media lifecycle.
+- [ ] Mount manager mapping volumes to configurable paths such as `C:\\` and `D:\\`.
+- [ ] VFS file/directory API shared by Explorer and command line.
+- [ ] FAT32 read-only mount, then tested read/write support on disposable images.
+- [ ] NTFS metadata parser with fuzz tests and no disk writes.
+- [ ] NTFS read-only mount for clean, supported volumes.
+- [ ] NTFS write support only after recovery/logging and power-loss correctness gates.
+
+See [Storage, volumes and filesystem architecture](STORAGE-AND-FILESYSTEM.md). Drive letters are userspace aliases; they are not physical disk identities.
+
 ## Phase 3 — userspace services
 - [x] Add a bounded service registry and lifecycle state machine (metadata only).
 - [ ] Stable syscall ABI and IPC.
