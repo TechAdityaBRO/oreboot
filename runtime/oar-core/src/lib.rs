@@ -95,7 +95,7 @@ pub fn execute(module: &[u8], fuel: u32) -> Result<Execution, Trap> {
                     OP_ADD => left.wrapping_add(right),
                     OP_SUB => left.wrapping_sub(right),
                     OP_MUL => left.wrapping_mul(right),
-                    OP_EQ => i64::from(left == right),
+                    OP_EQ => if left == right { 1 } else { 0 },
                     _ => unreachable!(),
                 };
             }
