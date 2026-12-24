@@ -103,7 +103,8 @@ pub fn execute(module: &[u8], fuel: u32) -> Result<Execution, Trap> {
                 if depth == 0 {
                     return Err(Trap::StackUnderflow);
                 }
-                push(&mut stack, &mut depth, stack[depth - 1])?;
+                let value = stack[depth - 1];
+                push(&mut stack, &mut depth, value)?;
             }
             OP_DROP => {
                 if depth == 0 {
