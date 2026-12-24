@@ -34,6 +34,7 @@ Windows is a design and compatibility reference, not the base OS. Oreboot will u
 - [Reference architecture study](docs/REFERENCE-ARCHITECTURE.md)
 - [ReactOS architecture study](docs/REACTOS-ARCHITECTURE-STUDY.md)
 - [Boot media and releases](docs/BOOT-MEDIA.md)
+- [**Release readiness checklist**](docs/RELEASE-CHECKLIST.md)
 - [UEFI boot notes](docs/UEFI-BOOT.md)
 - [PGlove native compatibility](docs/P-GLOVE-COMPATIBILITY.md)
 - [Roadmap](docs/ROADMAP.md)
