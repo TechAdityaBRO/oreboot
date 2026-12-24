@@ -25,32 +25,32 @@ fn Color color_rgb(char red, char green, char blue)
 
 fn Color desktop_background()
 {
-    return color_rgb(18, 24, 38);
+    return color_rgb(11, 18, 32);
 }
 
 fn Color panel_surface()
 {
-    return color_rgb(28, 36, 54);
+    return color_rgb(23, 34, 53);
 }
 
 fn Color panel_surface_hover()
 {
-    return color_rgb(42, 55, 78);
+    return color_rgb(34, 51, 76);
 }
 
 fn Color accent_blue()
 {
-    return color_rgb(45, 125, 245);
+    return color_rgb(91, 155, 255);
 }
 
 fn Color primary_text()
 {
-    return color_rgb(242, 246, 252);
+    return color_rgb(244, 247, 252);
 }
 
 fn Color secondary_text()
 {
-    return color_rgb(166, 180, 201);
+    return color_rgb(154, 174, 200);
 }
 
 fn Rect dock_rect(int screen_width, int screen_height)
