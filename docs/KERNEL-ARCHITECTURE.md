@@ -12,7 +12,7 @@
 - Bounded COM1 serial output with a UART-presence probe, alongside QEMU debugcon diagnostics.
 - Four-level x86_64 page-table algorithms for 4 KiB map, unmap and translation, with effective permission checks and host-side tests.
 - Read-only CPU paging-feature discovery for NX support, EFER.NXE state, physical-address width and CR4.LA57 state.
-- A fixed-size, aligned x86_64 IDT descriptor table and validated interrupt/trap gate encoding, including canonical handler-address, selector, IST and privilege checks. This is a data-structure foundation only; Oreboot does not yet install the IDT or provide interrupt entry stubs.
+- A loaded x86_64 IDT for CPU exception vectors 0–31, with assembly entry stubs that normalize error-code frames, save general-purpose registers, and report the vector, error code and instruction pointer over debugcon/COM1 before halting. The current firmware code selector is reused; maskable interrupts remain disabled.
 
 ## Explicit limitations
 
@@ -22,7 +22,7 @@ The physical allocator is fixed-capacity and single-core. It does not provide lo
 
 The page-table algorithms use a `PageTableStore` contract. A production store that safely maps physical page-table frames into writable kernel virtual memory has not yet been implemented. Oreboot does not load CR3, enable NX, create user address spaces or enforce page permissions at runtime. No claim of active virtual-memory protection should be made yet.
 
-The early kernel halts after initialization. IDT gate descriptors can be constructed and tested, but the IDT is not loaded and no interrupt/exception stubs or handlers are installed. Scheduling, user mode, syscalls, process isolation, storage/network drivers and the native desktop are not integrated into the running kernel.
+The early kernel still halts after initialization. Fatal CPU exceptions now have an installed IDT and diagnostic entry path, but this is not a general interrupt subsystem: external IRQs, an APIC/PIC driver, timer delivery, interrupt-safe scheduling and recovery are not implemented. Scheduling, user mode, syscalls, process isolation, storage/network drivers and the native desktop are not integrated into the running kernel.
 
 ## Boot and diagnostics
 
@@ -50,7 +50,7 @@ The kernel should provide mechanisms: memory, scheduling, handles, IPC and devic
 2. Preserve and validate the BootInfo ABI and memory ownership contract.
 3. Finish a production page-table store and safely establish required kernel mappings.
 4. Activate four-level paging only after validating CPU state and preserving the executing kernel, stack and boot structures.
-5. Add audited exception/interrupt entry stubs, install the validated IDT, then add timer delivery and TLB invalidation.
+5. Extend the fatal CPU-exception path with dedicated fault stacks and robust double-fault handling; add an interrupt controller and timer only after IRQ routing and acknowledgement are implemented.
 6. Add scheduler, user-mode transition, syscalls and process isolation.
 7. Add filesystem, IPC and driver services.
 8. Only then build the native compositor, shell and applications.

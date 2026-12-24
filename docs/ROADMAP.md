@@ -30,7 +30,8 @@ Oreboot is experimental. A checked item means the repository has an implementati
 - [ ] Enforce NX and W^X permissions in active page tables.
 - [ ] Add TLB invalidation and safe page-table reclamation.
 - [ ] Add page permissions and isolated address spaces.
-- [ ] Interrupts, exception reporting and timer.
+- [x] Install fatal CPU exception gates for vectors 0–31 with normalized assembly entry and debugcon/COM1 diagnostics.
+- [ ] External IRQ controller, timer delivery, dedicated fault stacks and recoverable interrupt handling.
 - [ ] Scheduler, threads and kernel heap.
 - [ ] Device model and first virtual hardware drivers.
 
