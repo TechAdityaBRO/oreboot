@@ -36,12 +36,12 @@ fn void main()
     }
 
     paint_desktop(&fb, &desktop);
-    if (demo_pixels[0] != 0xFF121826)
+    if (demo_pixels[0] != 0xFF0B1220)
     {
         io::printn("FAIL: framebuffer background was not painted");
         return;
     }
-    if (demo_pixels[416 * 640] != 0xFF35435A)
+    if (demo_pixels[416 * 640] != 0xFF30415B)
     {
         io::printn("FAIL: full-width Dock edge was not painted");
         return;
@@ -53,6 +53,7 @@ fn void main()
         io::printn("FAIL: launcher input did not open the menu");
         return;
     }
+    desktop_handle_input(&desktop, { .start_pressed = true });
 
     // Dragging a title bar moves the native window while the pointer is held.
     desktop_handle_input(&desktop, {
@@ -119,7 +120,12 @@ fn void main()
         io::printn("FAIL: minimize control did not minimize the window");
         return;
     }
-    close_window(&desktop, 1);
+    maximize_window(&desktop, 1);
+    desktop_handle_input(&desktop, {
+        .pointer_x = desktop.windows[0].bounds.x + desktop.windows[0].bounds.width - 18,
+        .pointer_y = desktop.windows[0].bounds.y + 16,
+        .primary_pressed = true
+    });
     if (desktop.windows[0].mode != WindowMode.CLOSED)
     {
         io::printn("FAIL: close operation did not close the window");
