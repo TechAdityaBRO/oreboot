@@ -27,7 +27,7 @@ Windows is a design and compatibility reference, not the base OS. Oreboot will u
 ## 🧭 Architecture
 
 - [Language strategy](docs/LANGUAGE-STRATEGY.md)
-- [Kernel architecture](docs/KERNEL-ARCHITECTURE.md)
+- [Kernel architecture](docs/KERNEL-ARCHITECTURE.md)\n- [Execution stack: CPU, kernel, drivers, services and desktop](docs/EXECUTION-AND-USERSPACE.md)
 - [Desktop, Explorer, graphics and .NET plan](docs/DESKTOP-AND-GRAPHICS.md)
 - [Windows architecture study](docs/WINDOWS-ARCHITECTURE-STUDY.md)
 - [Application compatibility](docs/COMPATIBILITY.md)
