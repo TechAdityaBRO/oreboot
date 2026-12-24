@@ -14,6 +14,7 @@ struct WindowState
 {
     int id;
     Rect bounds;
+    Rect restore_bounds;
     WindowMode mode;
     bool focused;
     char[48] title;
@@ -29,6 +30,10 @@ struct DesktopState
     WindowState[MAX_WINDOWS] windows;
     Rect dock;
     Rect start_menu;
+    int drag_window_id;
+    int drag_offset_x;
+    int drag_offset_y;
+    int resize_window_id;
 }
 
 fn bool desktop_state_is_valid(DesktopState* desktop)
@@ -46,13 +51,23 @@ fn void desktop_init(DesktopState* desktop, int screen_width, int screen_height)
     desktop.start_menu_open = false;
     desktop.focused_window_id = -1;
     desktop.window_count = 0;
+    desktop.drag_window_id = -1;
+    desktop.resize_window_id = -1;
+    desktop.drag_offset_x = 0;
+    desktop.drag_offset_y = 0;
     desktop.dock = dock_rect(screen_width, screen_height);
 
+    int menu_width = screen_width - 32;
+    if (menu_width > 520) menu_width = 520;
+    int menu_height = screen_height - desktop.dock.height - 32;
+    if (menu_height > 420) menu_height = 420;
+    if (menu_width < 220) menu_width = screen_width;
+    if (menu_height < 120) menu_height = screen_height - desktop.dock.height;
     desktop.start_menu = {
-        .x = (screen_width - 520) / 2,
-        .y = screen_height - desktop.dock.height - 420,
-        .width = 520,
-        .height = 420
+        .x = (screen_width - menu_width) / 2,
+        .y = screen_height - desktop.dock.height - menu_height - 12,
+        .width = menu_width,
+        .height = menu_height
     };
 }
 
@@ -69,6 +84,7 @@ fn bool add_window(DesktopState* desktop, int id, Rect bounds)
     WindowState* window = &desktop.windows[desktop.window_count];
     window.id = id;
     window.bounds = bounds;
+    window.restore_bounds = bounds;
     window.mode = WindowMode.NORMAL;
     window.focused = true;
 
@@ -112,6 +128,8 @@ fn void minimize_window(DesktopState* desktop, int id)
     {
         desktop.focused_window_id = -1;
     }
+    if (desktop.drag_window_id == id) desktop.drag_window_id = -1;
+    if (desktop.resize_window_id == id) desktop.resize_window_id = -1;
 }
 
 fn void maximize_window(DesktopState* desktop, int id)
@@ -122,13 +140,22 @@ fn void maximize_window(DesktopState* desktop, int id)
         WindowState* window = &desktop.windows[i];
         if (window.id == id)
         {
-            window.mode = WindowMode.MAXIMIZED;
-            window.bounds = {
-                .x = 0,
-                .y = 0,
-                .width = desktop.screen_width,
-                .height = desktop.screen_height - desktop.dock.height
-            };
+            if (window.mode == WindowMode.MAXIMIZED)
+            {
+                window.bounds = window.restore_bounds;
+                window.mode = WindowMode.NORMAL;
+            }
+            else
+            {
+                window.restore_bounds = window.bounds;
+                window.bounds = {
+                    .x = 0,
+                    .y = 0,
+                    .width = desktop.screen_width,
+                    .height = desktop.screen_height - desktop.dock.height
+                };
+                window.mode = WindowMode.MAXIMIZED;
+            }
             focus_window(desktop, id);
         }
     }
@@ -151,4 +178,6 @@ fn void close_window(DesktopState* desktop, int id)
     {
         desktop.focused_window_id = -1;
     }
+    if (desktop.drag_window_id == id) desktop.drag_window_id = -1;
+    if (desktop.resize_window_id == id) desktop.resize_window_id = -1;
 }
