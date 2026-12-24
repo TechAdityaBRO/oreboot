@@ -93,9 +93,11 @@ impl<const N: usize> MountTable<N> {
             .map(|(_, volume)| *volume)
     }
 
-    /// Resolve paths such as C:\Windows or d:folder.
+    /// Resolve paths such as C:\\Windows or d:folder.
     /// UNC and device paths are intentionally handled by future namespace layers.
-    pub fn resolve(&self, path: &str) -> Result<ResolvedPath<'_>, MountError> {
+    ///
+    /// The returned relative path borrows from the input path, not from this table.
+    pub fn resolve<'a>(&self, path: &'a str) -> Result<ResolvedPath<'a>, MountError> {
         let bytes = path.as_bytes();
         if bytes.len() < 2 || bytes[1] != b':' {
             return Err(MountError::InvalidDriveLetter);
@@ -138,6 +140,15 @@ mod tests {
         let resolved = mounts.resolve("c:\\Windows\\System32").unwrap();
         assert_eq!(resolved.volume, VolumeId(42));
         assert_eq!(resolved.relative_path, "Windows\\System32");
+    }
+
+    #[test]
+    fn resolves_paths_without_a_separator() {
+        let mut mounts = MountTable::<2>::new();
+        mounts.mount(letter('D'), VolumeId(9)).unwrap();
+        let resolved = mounts.resolve("D:notes.txt").unwrap();
+        assert_eq!(resolved.volume, VolumeId(9));
+        assert_eq!(resolved.relative_path, "notes.txt");
     }
 
     #[test]
