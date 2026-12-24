@@ -391,22 +391,22 @@ pub unsafe fn install_exception_handlers() -> Result<(), IdtError> {
     }
 
     let handlers: [usize; 32] = [
-        oreboot_isr_0 as usize, oreboot_isr_1 as usize,
-        oreboot_isr_2 as usize, oreboot_isr_3 as usize,
-        oreboot_isr_4 as usize, oreboot_isr_5 as usize,
-        oreboot_isr_6 as usize, oreboot_isr_7 as usize,
-        oreboot_isr_8 as usize, oreboot_isr_9 as usize,
-        oreboot_isr_10 as usize, oreboot_isr_11 as usize,
-        oreboot_isr_12 as usize, oreboot_isr_13 as usize,
-        oreboot_isr_14 as usize, oreboot_isr_15 as usize,
-        oreboot_isr_16 as usize, oreboot_isr_17 as usize,
-        oreboot_isr_18 as usize, oreboot_isr_19 as usize,
-        oreboot_isr_20 as usize, oreboot_isr_21 as usize,
-        oreboot_isr_22 as usize, oreboot_isr_23 as usize,
-        oreboot_isr_24 as usize, oreboot_isr_25 as usize,
-        oreboot_isr_26 as usize, oreboot_isr_27 as usize,
-        oreboot_isr_28 as usize, oreboot_isr_29 as usize,
-        oreboot_isr_30 as usize, oreboot_isr_31 as usize,
+        oreboot_isr_0 as *const () as usize, oreboot_isr_1 as *const () as usize,
+        oreboot_isr_2 as *const () as usize, oreboot_isr_3 as *const () as usize,
+        oreboot_isr_4 as *const () as usize, oreboot_isr_5 as *const () as usize,
+        oreboot_isr_6 as *const () as usize, oreboot_isr_7 as *const () as usize,
+        oreboot_isr_8 as *const () as usize, oreboot_isr_9 as *const () as usize,
+        oreboot_isr_10 as *const () as usize, oreboot_isr_11 as *const () as usize,
+        oreboot_isr_12 as *const () as usize, oreboot_isr_13 as *const () as usize,
+        oreboot_isr_14 as *const () as usize, oreboot_isr_15 as *const () as usize,
+        oreboot_isr_16 as *const () as usize, oreboot_isr_17 as *const () as usize,
+        oreboot_isr_18 as *const () as usize, oreboot_isr_19 as *const () as usize,
+        oreboot_isr_20 as *const () as usize, oreboot_isr_21 as *const () as usize,
+        oreboot_isr_22 as *const () as usize, oreboot_isr_23 as *const () as usize,
+        oreboot_isr_24 as *const () as usize, oreboot_isr_25 as *const () as usize,
+        oreboot_isr_26 as *const () as usize, oreboot_isr_27 as *const () as usize,
+        oreboot_isr_28 as *const () as usize, oreboot_isr_29 as *const () as usize,
+        oreboot_isr_30 as *const () as usize, oreboot_isr_31 as *const () as usize,
     ];
 
     let table = unsafe { &mut *core::ptr::addr_of_mut!(EXCEPTION_IDT) };
