@@ -152,3 +152,82 @@ pub unsafe fn detect_paging_features(
     features.validate()?;
     Ok(features)
 }
+
+/// Extracts the physical root-table address from a CR3 value.
+///
+/// The low 12 bits are deliberately ignored because they contain PCID or
+/// cache-control metadata, depending on the active CR4 configuration. Reserved
+/// address bits are rejected instead of silently truncated.
+pub fn decode_cr3_root(
+    cr3: u64,
+    physical_address_bits: u8,
+) -> Result<crate::memory::PhysAddr, crate::memory::paging::PagingError> {
+    use crate::memory::{paging::PagingError, PhysAddr};
+
+    if !(32..=52).contains(&physical_address_bits) {
+        return Err(PagingError::UnsupportedPhysicalAddressWidth);
+    }
+
+    let address_mask =
+        ((1u64 << physical_address_bits) - 1) & !0xfff;
+    if cr3 & !(address_mask | 0xfff) != 0 {
+        return Err(PagingError::InvalidRoot);
+    }
+
+    let root = cr3 & address_mask;
+    if root == 0 {
+        return Err(PagingError::InvalidRoot);
+    }
+    Ok(PhysAddr(root))
+}
+
+/// Reads the currently active four-level paging root without changing CR3.
+///
+/// # Safety
+/// Must execute at CPL0. The caller must have already established that
+/// four-level paging is active and provide the CPU's physical-address width.
+pub unsafe fn read_active_page_table_root(
+    physical_address_bits: u8,
+) -> Result<crate::memory::PhysAddr, crate::memory::paging::PagingError> {
+    let cr3: u64;
+    // SAFETY: the function contract requires CPL0.
+    unsafe {
+        core::arch::asm!(
+            "mov {}, cr3",
+            out(reg) cr3,
+            options(nomem, nostack, preserves_flags),
+        );
+    }
+    decode_cr3_root(cr3, physical_address_bits)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::memory::{paging::PagingError, PhysAddr};
+
+    #[test]
+    fn decodes_cr3_root_while_ignoring_low_control_bits() {
+        assert_eq!(
+            decode_cr3_root(0x1234_5000 | 0xabc, 36),
+            Ok(PhysAddr(0x1234_5000))
+        );
+    }
+
+    #[test]
+    fn rejects_zero_root_and_reserved_address_bits() {
+        assert_eq!(decode_cr3_root(0xabc, 36), Err(PagingError::InvalidRoot));
+        assert_eq!(
+            decode_cr3_root(1u64 << 40, 36),
+            Err(PagingError::InvalidRoot)
+        );
+    }
+
+    #[test]
+    fn rejects_unsupported_physical_address_width() {
+        assert_eq!(
+            decode_cr3_root(0x1000, 53),
+            Err(PagingError::UnsupportedPhysicalAddressWidth)
+        );
+    }
+}
