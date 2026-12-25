@@ -127,6 +127,31 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
                     if !features.nx_enabled {
                         diagnostic(&serial, serial_ready, "OREBOOT: NX unavailable or disabled\n");
                     }
+                    // CR3 is inspected only after confirming four-level paging.
+                    // This reports the firmware-provided root; it does not map,
+                    // modify, or activate any page-table frames.
+                    #[cfg(any(target_os = "none", target_os = "uefi"))]
+                    {
+                        // SAFETY: kernel_entry runs at CPL0 and features.validate()
+                        // has rejected five-level paging before this read.
+                        match unsafe {
+                            arch::x86_64::read_active_page_table_root(
+                                features.physical_address_bits,
+                            )
+                        } {
+                            Ok(root) => diagnostic_hex(
+                                &serial,
+                                serial_ready,
+                                "OREBOOT: active CR3 root=",
+                                root.0,
+                            ),
+                            Err(_) => diagnostic(
+                                &serial,
+                                serial_ready,
+                                "OREBOOT: active CR3 root unavailable\n",
+                            ),
+                        }
+                    }
                 }
                 Err(_) => diagnostic(&serial, serial_ready, "OREBOOT: paging features unsupported\n"),
             }
@@ -173,6 +198,25 @@ fn diagnostic_number(
         if remaining == 0 { break; }
     }
     if let Ok(number) = core::str::from_utf8(&buffer[cursor..]) {
+        diagnostic(serial, serial_ready, number);
+    }
+    diagnostic(serial, serial_ready, "\n");
+}
+
+fn diagnostic_hex(
+    serial: &arch::x86_64::SerialPort,
+    serial_ready: bool,
+    prefix: &str,
+    value: u64,
+) {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut buffer = [b'0'; 18];
+    buffer[1] = b'x';
+    for index in 0..16 {
+        buffer[2 + index] = HEX[((value >> ((15 - index) * 4)) & 0xf) as usize];
+    }
+    diagnostic(serial, serial_ready, prefix);
+    if let Ok(number) = core::str::from_utf8(&buffer) {
         diagnostic(serial, serial_ready, number);
     }
     diagnostic(serial, serial_ready, "\n");
