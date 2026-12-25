@@ -148,7 +148,7 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
                             Err(_) => diagnostic(
                                 &serial,
                                 serial_ready,
-                                "OREBOOT: active CR3 root unavailable\\n",
+                                "OREBOOT: active CR3 root unavailable\n",
                             ),
                         }
                     }
@@ -219,7 +219,7 @@ fn diagnostic_hex(
     if let Ok(number) = core::str::from_utf8(&buffer) {
         diagnostic(serial, serial_ready, number);
     }
-    diagnostic(serial, serial_ready, "\\n");
+    diagnostic(serial, serial_ready, "\n");
 }
 
 fn debugcon(message: &str) {
