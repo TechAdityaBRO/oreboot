@@ -333,7 +333,7 @@ fn crc32(bytes: &[u8]) -> u32 {
 fn crc32_with_zeroed_range(bytes: &[u8], zero: core::ops::Range<usize>) -> u32 {
     let mut crc = !0u32;
     for (index, byte) in bytes.iter().enumerate() {
-        crc ^= if zero.contains(&index) { 0 } else { *byte } as u32;
+        crc ^= (if zero.contains(&index) { 0 } else { *byte }) as u32;
         for _ in 0..8 { crc = (crc >> 1) ^ (0xedb8_8320 & (0u32.wrapping_sub(crc & 1))); }
     }
     !crc
@@ -367,6 +367,7 @@ mod gpt_tests {
         entries[0..16].copy_from_slice(&[1;16]);
         entries[16..32].copy_from_slice(&[2;16]);
         put_u64(entries,32,34); put_u64(entries,40,50);
+        let entries_crc = crc32(entries);
         let header = &mut bytes[512..1024];
         header[0..8].copy_from_slice(b"EFI PART");
         put_u32(header,8,0x0001_0000); put_u32(header,12,92);
@@ -374,7 +375,7 @@ mod gpt_tests {
         put_u64(header,40,34); put_u64(header,48,66);
         header[56..72].copy_from_slice(&[3;16]);
         put_u64(header,72,2); put_u32(header,80,4); put_u32(header,84,128);
-        put_u32(header,88,crc32(entries));
+        put_u32(header,88,entries_crc);
         let crc = crc32_with_zeroed_range(&header[..92],16..20);
         put_u32(header,16,crc);
         MemoryDisk { bytes, sector_size:512 }
