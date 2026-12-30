@@ -37,7 +37,8 @@ Oreboot is experimental. A checked item means the repository has an implementati
 
 ## Phase 2.5 — storage and filesystems
 - [ ] Block-device request interface and device identity.
-- [ ] GPT parser with CRC, bounds and malformed-image tests.
+- [x] Read-only primary GPT parser with header/entry CRC validation, checked LBA bounds, and malformed-image host tests.
+- [ ] Backup GPT header recovery and on-disk backup consistency validation.
 - [ ] Volume manager with stable volume IDs and removable-media lifecycle.
 - [ ] Mount manager mapping volumes to configurable paths such as `C:\\` and `D:\\`.
 - [ ] VFS file/directory API shared by Explorer and command line.
