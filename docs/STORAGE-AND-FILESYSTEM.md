@@ -1,6 +1,6 @@
 # Storage, volumes and filesystem architecture
 
-Oreboot uses an original storage stack inspired by the *separation of responsibilities* in Windows NT and ReactOS. This is an architecture plan, not a claim that these features are already implemented.
+Oreboot uses an original storage stack inspired by the *separation of responsibilities* in Windows NT and ReactOS. The read-only primary GPT parser is implemented and host-tested; block-device discovery, backup-header recovery, volume management and filesystem mounting remain future work.
 
 ## User-visible goal
 
@@ -100,3 +100,10 @@ References:
 - Drive-letter assignment is deterministic, configurable and independent of disk enumeration order.
 - Explorer and CLI use the same VFS/path-resolution layer.
 - No claim of Windows application compatibility follows from drive-letter or NTFS support alone.
+
+
+## Implemented parser boundary
+
+The kernel now exposes a read-only `BlockDevice` contract and a primary GPT parser. It validates the GPT signature/revision, header CRC32, entry-array CRC32, geometry, LBA arithmetic, usable ranges and each occupied partition entry. It uses caller-owned scratch buffers and performs no writes or allocation. Host tests cover a valid table, both checksum failures, an out-of-range entry array and a partition outside the usable LBA range.
+
+This parser is not a storage driver: no NVMe/AHCI device is discovered or read by the running kernel yet. Backup-header recovery, GPT cross-checking, volume publication and FAT32 are not implemented.

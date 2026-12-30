@@ -61,6 +61,7 @@ The current branch has a real UEFI-to-kernel linked handoff and a growing memory
 - Kernel startup performs a physical-frame allocate/release smoke test without dereferencing an unmapped physical address.
 - Early diagnostics are sent to QEMU debugcon and, when detected, COM1 serial.
 - Four-level page-table mapping, unmapping and translation algorithms have host-side tests. They are not yet backed by a production physical-page-table store, and Oreboot does not switch CR3 or activate new page tables yet.
+- A read-only primary GPT parser validates the header and partition-entry CRCs, LBA bounds and occupied partition entries using caller-owned buffers. It has malformed-image host tests, but no NVMe/AHCI driver connects it to a physical disk yet.
 
 The kernel still halts after early initialization. There is no scheduler, user mode, process isolation, production driver stack or complete desktop. The frame allocator is single-core and has fixed metadata limits. See the [kernel architecture](docs/KERNEL-ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md) for exact boundaries.
 
