@@ -43,9 +43,21 @@ Windows is a design and compatibility reference, not the base OS. Oreboot will u
 
 ## 🔄 LiberNT migration status
 
-Oreboot has begun a staged migration study and source import from [LiberNT](https://github.com/LiberNT/LiberNT), a ReactOS-derived NT architecture project. The first import is a **source-preserving snapshot** of ten UEFI bootloader files under `upstream/libernt/bootloader/uefi/`, pinned to upstream commit [`42273912`](https://github.com/LiberNT/LiberNT/commit/42273912fe3642dc5309525044b6fa7c55f23a66). Original file headers, copyright notices and SPDX identifiers are retained.
+Oreboot is evaluating [LiberNT](https://github.com/LiberNT/LiberNT), a ReactOS-derived NT architecture project, as a possible long-term architecture foundation. Migration is deliberately component-by-component and preserves upstream provenance.
 
-This snapshot is **not integrated into Oreboot's build** and does not replace the existing Rust UEFI bring-up path. It does not make Oreboot a LiberNT/ReactOS-compatible OS or produce a bootable image. Required headers, libraries, generated definitions, build-system integration and runtime validation remain outstanding. Further components will be evaluated and migrated individually, with provenance and per-file licence review.
+| Stage | Component | Snapshot status | Integration status |
+|---|---|---|---|
+| 01 | UEFI bootloader sources | 10 UEFI source files imported | Not integrated; Rust UEFI path remains active |
+| 02 | x86/x86_64 HAL | 75 files imported from `hal/halx86/` | Not integrated; no HAL build or hardware claim |
+| 03 | Kernel and memory manager | Under evaluation | Not imported |
+| 04 | Drivers and filesystems | Planned for separate review | Not imported |
+| 05 | Graphics and desktop | Planned for separate review | Not imported |
+
+Both source snapshots are pinned to LiberNT commit [`42273912fe3642dc5309525044b6fa7c55f23a66`](https://github.com/LiberNT/LiberNT/commit/42273912fe3642dc5309525044b6fa7c55f23a66). Original source contents, copyright notices and SPDX identifiers are preserved. The x86 HAL snapshot includes its CMake fragments, ACPI, APIC, generic x86 support, headers, legacy bus support, mini-HAL, PIC and SMP source.
+
+**Important:** these are source imports, not working replacements. The LiberNT build depends on a wider source tree, generated headers, kernel interfaces, libraries and build configuration that are not supplied by these isolated snapshots. Nothing in this migration currently replaces Oreboot's Rust UEFI-to-kernel path, and no bootable-image or physical-hardware support claim follows from the imports. The next step is dependency and licence auditing, followed by a separately reviewed integration design and reproducible build/VM tests.
+
+See [the detailed migration record](docs/LIBERNT-MIGRATION.md), [UEFI source notes](upstream/libernt/bootloader/README.md), and [x86 HAL source notes](upstream/libernt/hal/README.md).
 
 ## 🧱 Current repository layout
 
