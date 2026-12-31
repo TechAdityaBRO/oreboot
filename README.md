@@ -28,7 +28,8 @@ Windows is a design and compatibility reference, not the base OS. Oreboot will u
 
 - [Language strategy](docs/LANGUAGE-STRATEGY.md)
 - [Kernel architecture](docs/KERNEL-ARCHITECTURE.md)
-- [Storage, volumes and filesystem architecture](docs/STORAGE-AND-FILESYSTEM.md)\n- [Execution stack: CPU, kernel, drivers, services and desktop](docs/EXECUTION-AND-USERSPACE.md)
+- [Storage, volumes and filesystem architecture](docs/STORAGE-AND-FILESYSTEM.md)
+- [Execution stack: CPU, kernel, drivers, services and desktop](docs/EXECUTION-AND-USERSPACE.md)
 - [Desktop, Explorer, graphics and .NET plan](docs/DESKTOP-AND-GRAPHICS.md)
 - [Windows architecture study](docs/WINDOWS-ARCHITECTURE-STUDY.md)
 - [Application compatibility](docs/COMPATIBILITY.md)
@@ -40,11 +41,18 @@ Windows is a design and compatibility reference, not the base OS. Oreboot will u
 - [PGlove native compatibility](docs/P-GLOVE-COMPATIBILITY.md)
 - [Roadmap](docs/ROADMAP.md)
 
+## 🔄 LiberNT migration status
+
+Oreboot has begun a staged migration study and source import from [LiberNT](https://github.com/LiberNT/LiberNT), a ReactOS-derived NT architecture project. The first import is a **source-preserving snapshot** of ten UEFI bootloader files under `upstream/libernt/bootloader/uefi/`, pinned to upstream commit [`42273912`](https://github.com/LiberNT/LiberNT/commit/42273912fe3642dc5309525044b6fa7c55f23a66). Original file headers, copyright notices and SPDX identifiers are retained.
+
+This snapshot is **not integrated into Oreboot's build** and does not replace the existing Rust UEFI bring-up path. It does not make Oreboot a LiberNT/ReactOS-compatible OS or produce a bootable image. Required headers, libraries, generated definitions, build-system integration and runtime validation remain outstanding. Further components will be evaluated and migrated individually, with provenance and per-file licence review.
+
 ## 🧱 Current repository layout
 
 ```text
 oreboot/
-├── boot/uefi/             # Rust UEFI bring-up foundation
+├── boot/uefi/             # Rust UEFI bring-up foundation (current build path)
+├── upstream/libernt/      # pinned, unintegrated upstream source snapshots
 ├── compat/                # bounded executable metadata inspection
 ├── desktop/               # early C3/Zig/C++ desktop prototypes
 ├── kernel/                # staged kernel foundations
@@ -93,7 +101,7 @@ The existing prototypes are not proof of a finished kernel, compositor, .NET run
 
 ## 🤝 Contributing and licensing
 
-Keep changes small, document assumptions, add reproducible tests, and verify the provenance and licence of every external dependency. ReactOS is GPL-2.0; its source cannot simply be copied into this Apache-2.0 project without a deliberate licence and distribution decision.
+Keep changes small, document assumptions, add reproducible tests, and verify the provenance and licence of every external dependency. The repository's original Oreboot code remains under Apache-2.0. The newly imported upstream snapshot contains files with their own GPL-3.0-or-later and GPL-2.0-or-later SPDX identifiers; their original notices are preserved. Do not assume every file in the repository has the same licence. Review each upstream file and its dependencies before copying, modifying, linking or redistributing it. See `upstream/libernt/bootloader/README.md` and `upstream/libernt/COPYING` for the first import's provenance and licence details.
 
 ## 📜 Licence
 
