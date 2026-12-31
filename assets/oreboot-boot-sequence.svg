@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
+  <title id="title">Oreboot boot sequence</title>
+  <desc id="desc">A restrained animated diagram showing firmware, bootloader, kernel, hardware, and desktop stages.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1220"/><stop offset="1" stop-color="#111b31"/></linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <rect width="960" height="300" rx="22" fill="url(#bg)"/>
+  <g stroke="#25334d" stroke-width="1" opacity=".55">
+    <path d="M0 50H960M0 100H960M0 150H960M0 200H960M0 250H960"/>
+    <path d="M80 0V300M160 0V300M240 0V300M320 0V300M400 0V300M480 0V300M560 0V300M640 0V300M720 0V300M800 0V300M880 0V300"/>
+  </g>
+  <text x="48" y="54" fill="#e2e8f0" font-family="ui-sans-serif,system-ui" font-size="25" font-weight="700">OREBOOT</text>
+  <text x="48" y="78" fill="#94a3b8" font-family="ui-sans-serif,system-ui" font-size="12" letter-spacing="2">FROM FIRMWARE TO DESKTOP · IN PROGRESS</text>
+  <path d="M110 170H850" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+  <path d="M110 170H850" stroke="url(#glow)" stroke-width="3" stroke-linecap="round" stroke-dasharray="740" stroke-dashoffset="740">
+    <animate attributeName="stroke-dashoffset" values="740;0;0;740" keyTimes="0;.65;.9;1" dur="6s" repeatCount="indefinite"/>
+  </path>
+  <g font-family="ui-sans-serif,system-ui" text-anchor="middle">
+    <g transform="translate(110 170)"><circle r="24" fill="#0f2740" stroke="#38bdf8" stroke-width="2"/><path d="M0 -11V0M-9 -7A13 13 0 1 0 9 -7" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/><text y="52" fill="#cbd5e1" font-size="13">FIRMWARE</text></g>
+    <g transform="translate(295 170)"><circle r="24" fill="#0f2740" stroke="#38bdf8" stroke-width="2"/><path d="M-11 -8H11V8H-11Z M-6 -3H6M-6 2H4" fill="none" stroke="#7dd3fc" stroke-width="2"/><text y="52" fill="#cbd5e1" font-size="13">BOOTLOADER</text></g>
+    <g transform="translate(480 170)"><circle r="24" fill="#201b43" stroke="#8b5cf6" stroke-width="2"/><path d="M0 -13L12 -6V7L0 14L-12 7V-6Z M-5 0H5M0 -5V5" fill="none" stroke="#c4b5fd" stroke-width="2"/><text y="52" fill="#cbd5e1" font-size="13">KERNEL</text></g>
+    <g transform="translate(665 170)"><circle r="24" fill="#0f2740" stroke="#38bdf8" stroke-width="2"/><circle r="7" fill="none" stroke="#7dd3fc" stroke-width="2"/><path d="M0 -17V-9M0 9V17M-17 0H-9M9 0H17M-12 -12L-7 -7M7 7L12 12M12 -12L7 -7M-7 7L-12 12" stroke="#7dd3fc" stroke-width="2"/><text y="52" fill="#cbd5e1" font-size="13">HARDWARE</text></g>
+    <g transform="translate(850 170)"><circle r="24" fill="#201b43" stroke="#8b5cf6" stroke-width="2"/><rect x="-13" y="-10" width="26" height="20" rx="3" fill="none" stroke="#c4b5fd" stroke-width="2"/><path d="M-13 -4H13M-5 14H5" stroke="#c4b5fd" stroke-width="2"/><text y="52" fill="#cbd5e1" font-size="13">DESKTOP</text></g>
+  </g>
+  <circle r="7" fill="#7dd3fc" filter="url(#soft)"><animateMotion dur="6s" repeatCount="indefinite" path="M110 170H850"/></circle>
+  <circle r="4" fill="#e0f2fe"><animateMotion dur="6s" repeatCount="indefinite" path="M110 170H850"/></circle>
+  <text x="48" y="270" fill="#64748b" font-family="ui-sans-serif,system-ui" font-size="11">EXPERIMENTAL · SOURCE-FIRST · TEST-DRIVEN</text>
+</svg>

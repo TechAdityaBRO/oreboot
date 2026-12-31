@@ -1,104 +1,77 @@
-# ✨ Oreboot
+# Oreboot
 
-**An experimental, open-source x86_64 operating system — independent, lightweight, and Windows-inspired.**
+<p align="center">
+  <img src="assets/oreboot-boot-sequence.svg" alt="Animated Oreboot boot sequence: firmware, bootloader, kernel, hardware, and desktop" width="720">
+</p>
 
-> 🧪 **Status:** early development. Oreboot is not yet a complete bootable desktop OS and does not run third-party applications.
+<p align="center">
+  <strong>An experimental x86_64 operating system, built in the open.</strong><br>
+  <a href="#status">Status</a> · <a href="#architecture">Architecture</a> · <a href="#migration">Migration</a> · <a href="#development">Development</a>
+</p>
 
-<div align="center">
+> **Development status:** Oreboot is an early-stage OS project. It is not yet a complete, generally usable desktop operating system. The current kernel halts after early initialization; there is no scheduler, user mode, production driver stack, or complete desktop.
 
-**Own the system. Keep it fast. Make it yours.**
+## What Oreboot is building
 
-</div>
+Oreboot is aiming for an original, lightweight desktop OS with a familiar workflow—not a Windows clone.
 
-## 🚀 Vision
+- **Kernel:** x86_64 bring-up, validated boot metadata, bounded physical-frame allocation, and staged virtual-memory work.
+- **Desktop:** an original Fluent-influenced interface, compositor, taskbar and native applications.
+- **Storage:** a real VFS and filesystem drivers, with familiar volume navigation in Oreboot Explorer.
+- **Graphics:** a reliable software-rendering path first, followed by optional hardware acceleration.
+- **Security:** process isolation, least-privilege capabilities, and verified software/update paths.
+- **Performance:** measurable startup and idle budgets, bounded caches, and motion that respects reduced-motion settings.
 
-Oreboot aims to combine a compact operating-system core with a polished, familiar desktop:
+## Status
 
-- 🧠 A small x86_64 kernel with clear C, Zig and Assembly boundaries.
-- 🖥️ An original Fluent-inspired desktop, Dock/taskbar, compositor and native applications.
-- 📁 **Oreboot Explorer** — a native file manager with familiar `C:\\`, `D:\\` and removable-volume views, backed by a real VFS and filesystem drivers.
-- 🎮 A layered graphics stack: software rendering first, GPU acceleration next, and a Direct3D compatibility path as a long-term goal.
-- 🧰 Optional .NET/C# application support after the userspace ABI and runtime foundations exist.
-- 🔐 Process isolation, capability-based permissions and signed software/update plans.
-- ⚙️ Low idle resource use, quick startup, and animations that adapt to the available hardware.
+| Area | Current state |
+|---|---|
+| UEFI | Rust UEFI bring-up path is active |
+| Kernel handoff | UEFI BootInfo and memory-map metadata validation |
+| Physical memory | Bounded 4 KiB frame allocator; only ConventionalMemory is admitted |
+| Paging | Host-tested page-table algorithms; not yet connected to production page tables or CR3 |
+| Storage | Read-only GPT parser with host-side malformed-image tests; no physical disk driver connection |
+| HAL | LiberNT x86 HAL source snapshot only; not integrated |
+| Desktop and userspace | Early prototypes and design work; not a complete desktop |
 
-Windows is a design and compatibility reference, not the base OS. Oreboot will use original implementations and only reuse external code when its provenance and licence are verified.
+The current kernel performs early initialization and then halts. The prototypes do not establish a production scheduler, user-mode execution, process isolation, full hardware support, .NET runtime, Direct3D implementation, or Windows application compatibility.
 
-## 🧭 Architecture
+## Architecture
 
-- [Language strategy](docs/LANGUAGE-STRATEGY.md)
+The intended direction is a layered system:
+
+1. UEFI firmware and a boot path that supplies validated boot information.
+2. Kernel core, physical/virtual memory, interrupts and scheduling.
+3. Hardware abstraction and device drivers.
+4. VFS, storage and system services.
+5. User-mode runtime, compositor, desktop shell and native applications.
+
+Architecture notes:
+
 - [Kernel architecture](docs/KERNEL-ARCHITECTURE.md)
-- [Storage, volumes and filesystem architecture](docs/STORAGE-AND-FILESYSTEM.md)
-- [Execution stack: CPU, kernel, drivers, services and desktop](docs/EXECUTION-AND-USERSPACE.md)
-- [Desktop, Explorer, graphics and .NET plan](docs/DESKTOP-AND-GRAPHICS.md)
-- [Windows architecture study](docs/WINDOWS-ARCHITECTURE-STUDY.md)
-- [Application compatibility](docs/COMPATIBILITY.md)
-- [Reference architecture study](docs/REFERENCE-ARCHITECTURE.md)
-- [ReactOS architecture study](docs/REACTOS-ARCHITECTURE-STUDY.md)
-- [Boot media and releases](docs/BOOT-MEDIA.md)
-- [**Release readiness checklist**](docs/RELEASE-CHECKLIST.md)
-- [UEFI boot notes](docs/UEFI-BOOT.md)
-- [PGlove native compatibility](docs/P-GLOVE-COMPATIBILITY.md)
+- [Execution and userspace](docs/EXECUTION-AND-USERSPACE.md)
+- [Storage and filesystems](docs/STORAGE-AND-FILESYSTEM.md)
+- [Desktop and graphics](docs/DESKTOP-AND-GRAPHICS.md)
+- [Language strategy](docs/LANGUAGE-STRATEGY.md)
 - [Roadmap](docs/ROADMAP.md)
 
-## 🔄 LiberNT migration status
+## LiberNT migration
 
-Oreboot is evaluating [LiberNT](https://github.com/LiberNT/LiberNT), a ReactOS-derived NT architecture project, as a possible long-term architecture foundation. Migration is deliberately component-by-component and preserves upstream provenance.
+Oreboot is evaluating [LiberNT](https://github.com/LiberNT/LiberNT) as a possible NT-architecture foundation. Work is staged and source provenance is retained. The pinned upstream revision is [`42273912fe3642dc5309525044b6fa7c55f23a66`](https://github.com/LiberNT/LiberNT/commit/42273912fe3642dc5309525044b6fa7c55f23a66).
 
-| Stage | Component | Snapshot status | Integration status |
-|---|---|---|---|
-| 01 | UEFI bootloader sources | 10 UEFI source files imported | Not integrated; Rust UEFI path remains active |
-| 02 | x86/x86_64 HAL | 75 files imported from `hal/halx86/` | Not integrated; no HAL build or hardware claim |
-| 03 | Kernel and memory manager | Under evaluation | Not imported |
-| 04 | Drivers and filesystems | Planned for separate review | Not imported |
-| 05 | Graphics and desktop | Planned for separate review | Not imported |
+| Stage | Scope | Repository status |
+|---|---|---|
+| 01 | UEFI bootloader | 10 source files imported; not integrated |
+| 02 | x86/x86_64 HAL | 75 source files imported; not integrated |
+| 03 | Kernel and memory/cache managers | Inventory and dependency audit next; no source import in this stage yet |
+| 04 | Drivers and filesystems | Candidate inventory and licence/dependency review next; no source import in this stage yet |
+| 05 | Graphics and desktop | Later evaluation |
 
-Both source snapshots are pinned to LiberNT commit [`42273912fe3642dc5309525044b6fa7c55f23a66`](https://github.com/LiberNT/LiberNT/commit/42273912fe3642dc5309525044b6fa7c55f23a66). Original source contents, copyright notices and SPDX identifiers are preserved. The x86 HAL snapshot includes its CMake fragments, ACPI, APIC, generic x86 support, headers, legacy bus support, mini-HAL, PIC and SMP source.
+Stages 01–02 are source snapshots, not working replacements. The existing Rust UEFI/kernel path remains the active Oreboot path. No LiberNT HAL or kernel component is currently built by Oreboot. See [the migration record](docs/LIBERNT-MIGRATION.md) and [the next-two-stage audit plan](docs/MIGRATION-NEXT-STAGES.md).
 
-**Important:** these are source imports, not working replacements. The LiberNT build depends on a wider source tree, generated headers, kernel interfaces, libraries and build configuration that are not supplied by these isolated snapshots. Nothing in this migration currently replaces Oreboot's Rust UEFI-to-kernel path, and no bootable-image or physical-hardware support claim follows from the imports. The next step is dependency and licence auditing, followed by a separately reviewed integration design and reproducible build/VM tests.
+## Development
 
-See [the detailed migration record](docs/LIBERNT-MIGRATION.md), [UEFI source notes](upstream/libernt/bootloader/README.md), and [x86 HAL source notes](upstream/libernt/hal/README.md).
-
-## 🧱 Current repository layout
-
-```text
-oreboot/
-├── boot/uefi/             # Rust UEFI bring-up foundation (current build path)
-├── upstream/libernt/      # pinned, unintegrated upstream source snapshots
-├── compat/                # bounded executable metadata inspection
-├── desktop/               # early C3/Zig/C++ desktop prototypes
-├── kernel/                # staged kernel foundations
-├── terminal/              # Rust host-side terminal prototype
-└── docs/                  # architecture, design and roadmap
-```
-
-## 🧪 Current kernel bring-up
-
-The current branch has a real UEFI-to-kernel linked handoff and a growing memory-management foundation:
-
-- UEFI BootInfo and memory-map metadata are validated in the kernel.
-- Only UEFI ConventionalMemory descriptors are admitted to the bounded 4 KiB frame allocator. Loader, boot-services, runtime, ACPI and MMIO regions remain excluded.
-- Kernel startup performs a physical-frame allocate/release smoke test without dereferencing an unmapped physical address.
-- Early diagnostics are sent to QEMU debugcon and, when detected, COM1 serial.
-- Four-level page-table mapping, unmapping and translation algorithms have host-side tests. They are not yet backed by a production physical-page-table store, and Oreboot does not switch CR3 or activate new page tables yet.
-- A read-only primary GPT parser validates the header and partition-entry CRCs, LBA bounds and occupied partition entries using caller-owned buffers. It has malformed-image host tests, but no NVMe/AHCI driver connects it to a physical disk yet.
-
-The kernel still halts after early initialization. There is no scheduler, user mode, process isolation, production driver stack or complete desktop. The frame allocator is single-core and has fixed metadata limits. See the [kernel architecture](docs/KERNEL-ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md) for exact boundaries.
-
-## 🎨 Design principles
-
-| Principle | Direction |
-|---|---|
-| Visual identity | Original Oreboot branding; Fluent-inspired, not a Windows clone |
-| Motion | Short, purposeful transitions; reduced-motion and low-power modes |
-| Graphics | Software fallback plus optional GPU acceleration |
-| Performance | Lazy services, low idle activity, bounded caches and measurable budgets |
-| Accessibility | Keyboard navigation, scaling, contrast and reduced motion |
-| Security | Least privilege, process isolation and verified package/update paths |
-
-## 🧪 Development
-
-The current UEFI foundation still uses Rust while the kernel language migration is staged:
+The current UEFI foundation uses Rust:
 
 ```sh
 rustup target add x86_64-unknown-none x86_64-unknown-uefi
@@ -109,12 +82,10 @@ cargo test -p oreboot-kernel --target x86_64-unknown-linux-gnu
 cargo test --manifest-path terminal/Cargo.toml
 ```
 
-The existing prototypes are not proof of a finished kernel, compositor, .NET runtime, Direct3D implementation, or Windows application compatibility.
+Run these commands in a checkout with the required Rust toolchain and targets installed. A passing host test is not a substitute for a QEMU boot test or physical-hardware validation.
 
-## 🤝 Contributing and licensing
+## Contributing and licensing
 
-Keep changes small, document assumptions, add reproducible tests, and verify the provenance and licence of every external dependency. The repository's original Oreboot code remains under Apache-2.0. The newly imported upstream snapshot contains files with their own GPL-3.0-or-later and GPL-2.0-or-later SPDX identifiers; their original notices are preserved. Do not assume every file in the repository has the same licence. Review each upstream file and its dependencies before copying, modifying, linking or redistributing it. See `upstream/libernt/bootloader/README.md` and `upstream/libernt/COPYING` for the first import's provenance and licence details.
+Keep changes reviewable, add reproducible tests, and document what was—and was not—validated. Oreboot's original code is Apache-2.0. Imported upstream files retain their original copyright notices and file-level SPDX identifiers; do not replace those notices with Oreboot branding. Review each file and its dependencies before modifying, linking or redistributing it.
 
-## 📜 Licence
-
-Apache-2.0. See [LICENSE](LICENSE).
+See [LICENSE](LICENSE) and the upstream provenance notes under `upstream/libernt/`.
