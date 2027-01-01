@@ -61,6 +61,11 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
     let serial = arch::x86_64::SerialPort::com1();
     let serial_ready = serial.initialize();
     diagnostic(&serial, serial_ready, "OREBOOT: kernel entry\n");
+    let cpu = arch::x86_64::hal::CpuIdentity::discover();
+    diagnostic(&serial, serial_ready, "OREBOOT: x86 HAL CPUID vendor=");
+    diagnostic(&serial, serial_ready, cpu.vendor_str());
+    diagnostic(&serial, serial_ready, "\n");
+    diagnostic(&serial, serial_ready, if cpu.apic { "OREBOOT: local APIC capability detected\n" } else { "OREBOOT: local APIC capability unavailable\n" });
     // Exception entry and IDT loading use privileged instructions and are
     // available only in the bare-metal build, never in host-side unit tests.
     #[cfg(any(target_os = "none", target_os = "uefi"))]
@@ -75,15 +80,10 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
     let handoff = match boot::ValidatedBootHandoff::new(info) {
         Ok(handoff) => handoff,
         Err(_) => {
-            diagnostic(&serial, serial_ready, "OREBOOT: invalid boot handoff\\n");
+            diagnostic(&serial, serial_ready, "OREBOOT: invalid boot handoff\n");
             halt_forever();
         }
     };
-    if memory::validate_boot_info(info).is_err() {
-        diagnostic(&serial, serial_ready, "OREBOOT: invalid boot information\n");
-        halt_forever();
-    }
-
     // SAFETY: UEFI keeps the map in static storage across ExitBootServices.
     let memory_map = unsafe { handoff.memory_map() };
     match memory_map {
