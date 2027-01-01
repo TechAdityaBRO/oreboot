@@ -38,6 +38,10 @@ Oreboot is aiming for an original, lightweight desktop OS with a familiar workfl
 
 The current kernel performs early initialization and then halts. Imported LiberNT code is retained under `upstream/libernt/` as source snapshots; it is not compiled into the active Oreboot kernel or bootloader. The prototypes do not establish a production scheduler, user-mode execution, process isolation, full hardware support, .NET runtime, Direct3D implementation, or Windows application compatibility.
 
+## System applications
+
+Oreboot's planned desktop application catalogue and upstream integration boundaries are documented in [`SystemApps/`](SystemApps/README.md). These are planned targets, not currently installed or supported applications.
+
 ## Architecture
 
 The intended direction is a layered system:
