@@ -26,15 +26,17 @@ Oreboot is aiming for an original, lightweight desktop OS with a familiar workfl
 
 | Area | Current state |
 |---|---|
-| UEFI | Rust UEFI bring-up path is active |
+| UEFI | Rust UEFI bring-up path is active and has a QEMU handoff test |
 | Kernel handoff | UEFI BootInfo and memory-map metadata validation |
 | Physical memory | Bounded 4 KiB frame allocator; only ConventionalMemory is admitted |
 | Paging | Host-tested page-table algorithms; not yet connected to production page tables or CR3 |
 | Storage | Read-only GPT parser with host-side malformed-image tests; no physical disk driver connection |
-| HAL | LiberNT x86 HAL source snapshot only; not integrated |
+| LiberNT UEFI and x86 HAL | Source snapshots imported; not integrated |
+| LiberNT memory and cache managers | Source snapshots imported; not integrated |
+| LiberNT NTFS driver and filesystem library | Source snapshots imported; not integrated |
 | Desktop and userspace | Early prototypes and design work; not a complete desktop |
 
-The current kernel performs early initialization and then halts. The prototypes do not establish a production scheduler, user-mode execution, process isolation, full hardware support, .NET runtime, Direct3D implementation, or Windows application compatibility.
+The current kernel performs early initialization and then halts. Imported LiberNT code is retained under `upstream/libernt/` as source snapshots; it is not compiled into the active Oreboot kernel or bootloader. The prototypes do not establish a production scheduler, user-mode execution, process isolation, full hardware support, .NET runtime, Direct3D implementation, or Windows application compatibility.
 
 ## Architecture
 
@@ -57,17 +59,20 @@ Architecture notes:
 
 ## LiberNT migration
 
-Oreboot is evaluating [LiberNT](https://github.com/LiberNT/LiberNT) as a possible NT-architecture foundation. Work is staged and source provenance is retained. The pinned upstream revision is [`42273912fe3642dc5309525044b6fa7c55f23a66`](https://github.com/LiberNT/LiberNT/commit/42273912fe3642dc5309525044b6fa7c55f23a66).
+Oreboot is evaluating [LiberNT](https://github.com/LiberNT/LiberNT) as a possible NT-architecture foundation. Six component source snapshots are now present in the repository, pinned to upstream commit [`42273912fe3642dc5309525044b6fa7c55f23a66`](https://github.com/LiberNT/LiberNT/commit/42273912fe3642dc5309525044b6fa7c55f23a66).
 
-| Stage | Scope | Repository status |
+| Component | Repository path | Status |
 |---|---|---|
-| 01 | UEFI bootloader | 10 source files imported; not integrated |
-| 02 | x86/x86_64 HAL | 75 source files imported; not integrated |
-| 03 | Kernel and memory/cache managers | Inventory and dependency audit next; no source import in this stage yet |
-| 04 | Drivers and filesystems | Candidate inventory and licence/dependency review next; no source import in this stage yet |
-| 05 | Graphics and desktop | Later evaluation |
+| UEFI bootloader | `upstream/libernt/bootloader/uefi/` | Imported; not integrated |
+| x86 HAL | `upstream/libernt/hal/halx86/` | Imported; not integrated |
+| Cache manager | `upstream/libernt/ntos/cc/` | Imported; not integrated |
+| Memory manager | `upstream/libernt/ntos/mm/` | Imported; not integrated |
+| NTFS driver | `upstream/libernt/drivers/filesystems/ntfs/` | Imported; not integrated |
+| NTFS filesystem library | `upstream/libernt/sdk/lib/fslib/ntfslib_new/` and related helper files | Imported; not integrated |
 
-Stages 01–02 are source snapshots, not working replacements. The existing Rust UEFI/kernel path remains the active Oreboot path. No LiberNT HAL or kernel component is currently built by Oreboot. See [the migration record](docs/LIBERNT-MIGRATION.md) and [the next-two-stage audit plan](docs/MIGRATION-NEXT-STAGES.md).
+A merged source import is not a working subsystem. The active boot path remains the Rust UEFI application and Oreboot Rust kernel. The six snapshots are not members of the Cargo workspace and are not built by Oreboot CI. Their upstream dependencies, kernel contracts, build-system assumptions, and licence obligations must be resolved before integration.
+
+See [the migration record](docs/LIBERNT-MIGRATION.md), [the six-component integration boundary and acceptance matrix](docs/LIBERNT-INTEGRATION.md), and [the next migration stages](docs/MIGRATION-NEXT-STAGES.md).
 
 ## Development
 
