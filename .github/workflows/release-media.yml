@@ -218,8 +218,6 @@ jobs:
             dist/BUILD-INFO.txt
             dist/oreboot-boot.png
             dist/BOOT-LOG.txt
-            dist/oreboot-boot.png
-            dist/BOOT-LOG.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -277,3 +275,5 @@ jobs:
             dist/*.img
             dist/SHA256SUMS
             dist/BUILD-INFO.txt
+            dist/oreboot-boot.png
+            dist/BOOT-LOG.txt
