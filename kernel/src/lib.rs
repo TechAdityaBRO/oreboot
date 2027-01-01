@@ -116,10 +116,10 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
                 info.pixel_information,
             ) {
                 Ok(framebuffer) => {
-                    diagnostic(&serial, serial_ready, "OREBOOT: framebuffer contract validated\\n");
+                    diagnostic(&serial, serial_ready, "OREBOOT: framebuffer contract validated\n");
                     diagnostic_number(&serial, serial_ready, "OREBOOT: framebuffer byte-length=", framebuffer.byte_len);
                 }
-                Err(_) => diagnostic(&serial, serial_ready, "OREBOOT: framebuffer contract unsupported; display disabled\\n"),
+                Err(_) => diagnostic(&serial, serial_ready, "OREBOOT: framebuffer contract unsupported; display disabled\n"),
             }
 
             // SAFETY: the current kernel is single-core and this allocator is
