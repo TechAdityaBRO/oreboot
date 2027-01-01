@@ -29,8 +29,11 @@ int main() {
  assert(c.digit('1')&&c.digit('0'));
  c.backspace(); assert(c.display()=="1");
  c.clear();
- assert(c.digit('9')&&c.operation('*'));
- for(int i=0;i<18;i++) assert(c.digit('9'));
+ assert(c.digit('4'));
+ for(int i=0;i<9;i++) assert(c.digit('0'));
+ assert(c.operation('*'));
+ assert(c.digit('4'));
+ for(int i=0;i<9;i++) assert(c.digit('0'));
  assert(!c.equals()&&c.error()==CalculatorError::overflow);
  c.clear();
  assert(c.digit('8')&&!c.digit('x')&&c.display()=="8");

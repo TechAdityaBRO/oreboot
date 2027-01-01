@@ -156,11 +156,11 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut EfiSystemTa
     }
 
     // Render a bounded graphical splash while UEFI still owns the GOP buffer.
-    if !unsafe { render_boot_splash(mode.framebuffer_base, mode.framebuffer_size,
+    // The splash is best-effort: unsupported GOP formats (for example
+    // PixelBltOnly) must never prevent an otherwise valid kernel boot.
+    let _ = unsafe { render_boot_splash(mode.framebuffer_base, mode.framebuffer_size,
         graphics.horizontal_resolution, graphics.vertical_resolution,
-        graphics.pixels_per_scan_line, graphics.pixel_format, graphics.pixel_information) } {
-        return EFI_INVALID_PARAMETER;
-    }
+        graphics.pixels_per_scan_line, graphics.pixel_format, graphics.pixel_information) };
 
     let mut map_size = MEMORY_MAP_BYTES;
     let mut map_key = 0usize;
