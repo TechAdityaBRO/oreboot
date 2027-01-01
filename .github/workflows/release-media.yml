@@ -159,10 +159,10 @@ jobs:
           # The screenshot records the UEFI splash; the kernel currently
           # validates framebuffer metadata but does not render after handoff.
           xvfb-run -a bash -euo pipefail -c '
-            set +e
-            timeout 15s qemu-system-x86_64 \
-              -machine q35 -m 256 \
-              -drive if=pflash,format=raw,readonly=on,file="'"$OVMF_CODE"'" \
+            set -euo pipefail
+            timeout --signal=TERM --kill-after=5s 60s qemu-system-x86_64 \
+              -machine q35 -m 256 -vga std \
+              -drive if=pflash,format=raw,readonly=on,file="'"`"$OVMF_CODE"`"'" \
               -drive if=pflash,format=raw,file=/tmp/oreboot-OVMF-VARS.fd \
               -drive format=raw,file=fat:rw:esp-tree \
               -debugcon file:dist/oreboot-debug.log \
@@ -170,12 +170,40 @@ jobs:
               -display gtk -serial file:dist/oreboot-serial.log -monitor none \
               -no-reboot -no-shutdown &
             QEMU_PID=$!
-            sleep 8
-            import -window root dist/oreboot-boot.png
-            wait "$QEMU_PID"
-            STATUS=$?
-            set -e
-            test "$STATUS" -eq 124
+            cleanup() {
+              kill -TERM "$QEMU_PID" 2>/dev/null || true
+              wait "$QEMU_PID" 2>/dev/null || true
+            }
+            trap cleanup EXIT
+
+            # Wait for an actual kernel marker instead of sleeping a fixed
+            # interval. Preserve logs on every failure for actionable CI output.
+            BOOTED=0
+            for attempt in $(seq 1 40); do
+              if grep -Fq "OREBOOT: kernel handoff OK" dist/oreboot-debug.log 2>/dev/null; then
+                BOOTED=1
+                break
+              fi
+              if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+                break
+              fi
+              sleep 0.5
+            done
+            if [ "$BOOTED" -ne 1 ]; then
+              echo "ERROR: QEMU did not reach the kernel handoff marker."
+              echo "=== QEMU serial output ==="
+              cat dist/oreboot-serial.log 2>/dev/null || true
+              echo "=== QEMU debug-port output ==="
+              cat dist/oreboot-debug.log 2>/dev/null || true
+              exit 1
+            fi
+
+            import -window root dist/oreboot-boot.png || {
+              echo "ERROR: failed to capture the QEMU display."
+              cat dist/oreboot-serial.log 2>/dev/null || true
+              cat dist/oreboot-debug.log 2>/dev/null || true
+              exit 1
+            }
           '
 
           # Verify the VM reached the kernel and passed its early checks.
