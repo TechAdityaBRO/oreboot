@@ -187,12 +187,18 @@ jobs:
           grep -q "OREBOOT: GOP framebuffer metadata validated" dist/oreboot-serial.log
           grep -q "OREBOOT: framebuffer width=" dist/oreboot-serial.log
           grep -q "OREBOOT: framebuffer height=" dist/oreboot-serial.log
+          grep -q "OREBOOT: framebuffer stride=" dist/oreboot-serial.log
+          grep -q "OREBOOT: framebuffer contract validated" dist/oreboot-serial.log
+          grep -q "OREBOOT: x86 HAL CPUID vendor=" dist/oreboot-serial.log
+          grep -q "OREBOOT: paging features validated" dist/oreboot-serial.log
 
           # Reject empty, truncated or unexpectedly tiny screenshots.
           test -s dist/oreboot-boot.png
           read -r WIDTH HEIGHT < <(identify -format '%w %h' dist/oreboot-boot.png)
           test "$WIDTH" -ge 640
           test "$HEIGHT" -ge 480
+          COLORS="$(identify -format '%k' dist/oreboot-boot.png)"
+          test "$COLORS" -ge 8
           file dist/oreboot-boot.png | grep -q 'PNG image data'
 
           {
