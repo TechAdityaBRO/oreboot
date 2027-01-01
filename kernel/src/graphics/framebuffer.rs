@@ -40,8 +40,15 @@ impl FramebufferInfo {
             1 => PixelLayout::BlueGreenRed,
             2 => {
                 for mask in [masks[0], masks[1], masks[2]] {
+                    if mask == 0 {
+                        return Err(FramebufferError::UnsupportedPixelFormat);
+                    }
                     let shifted = mask >> mask.trailing_zeros();
-                    if mask == 0 || shifted.checked_add(1).is_none_or(|next| next & shifted != 0) {
+                    let contiguous = match shifted.checked_add(1) {
+                        Some(next) => next & shifted == 0,
+                        None => false,
+                    };
+                    if !contiguous {
                         return Err(FramebufferError::UnsupportedPixelFormat);
                     }
                 }
