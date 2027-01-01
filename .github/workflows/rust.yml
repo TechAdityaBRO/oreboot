@@ -35,6 +35,8 @@ jobs:
         run: cargo test -p oreboot-pglove-abi --target x86_64-unknown-linux-gnu
       - name: Test OAR bytecode runtime core
         run: cargo test -p oreboot-oar-core --target x86_64-unknown-linux-gnu
+      - name: Lint OAR bytecode runtime core
+        run: cargo clippy -p oreboot-oar-core --all-targets --target x86_64-unknown-linux-gnu -- -D warnings
       - name: Check OAR bytecode runtime core is no_std compatible
         run: cargo check -p oreboot-oar-core --target x86_64-unknown-none
       - name: Test host-side compatibility parser

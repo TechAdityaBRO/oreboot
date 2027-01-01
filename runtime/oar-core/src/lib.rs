@@ -144,6 +144,12 @@ pub fn validate(module: &[u8]) -> Result<(&[u8], u32), Trap> {
     if code.len() > MAX_CODE_BYTES {
         return Err(Trap::CodeTooLarge);
     }
+    // Every instruction occupies at least one byte. Reject impossible counts
+    // before decoding so malformed headers cannot change the reported error
+    // depending on which opcode happens to appear first.
+    if u64::from(count) > code.len() as u64 {
+        return Err(Trap::InvalidInstructionCount);
+    }
 
     let mut pc = 0usize;
     let mut saw_halt = false;
