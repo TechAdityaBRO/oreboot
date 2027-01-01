@@ -4,6 +4,7 @@
 //! kernel must establish an explicit mapping and cache policy before rendering.
 //! Host-side software rendering uses the safe caller-owned surface below.
 
+pub mod framebuffer;
 pub mod surface;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
