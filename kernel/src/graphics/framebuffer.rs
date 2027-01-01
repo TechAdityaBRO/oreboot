@@ -1,0 +1,138 @@
+//! Validated, firmware-independent framebuffer contract.
+//!
+//! This describes a linear GOP framebuffer and converts opaque ARGB colors to
+//! the firmware's native pixel layout. It deliberately does not dereference
+//! the physical address: page-table ownership and cache attributes must be
+//! established by the kernel before a display driver can map or write it.
+
+use super::{validate, FramebufferError};
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PixelLayout {
+    RedGreenBlue,
+    BlueGreenRed,
+    BitMask { red: u32, green: u32, blue: u32 },
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct FramebufferInfo {
+    pub physical_base: u64,
+    pub byte_len: usize,
+    pub width: usize,
+    pub height: usize,
+    pub stride: usize,
+    pub layout: PixelLayout,
+}
+
+impl FramebufferInfo {
+    pub fn new(
+        physical_base: u64,
+        byte_len: usize,
+        width: u32,
+        height: u32,
+        stride: u32,
+        pixel_format: u32,
+        masks: [u32; 4],
+    ) -> Result<Self, FramebufferError> {
+        validate(physical_base, byte_len, width, height, stride, pixel_format, masks)?;
+        let layout = match pixel_format {
+            0 => PixelLayout::RedGreenBlue,
+            1 => PixelLayout::BlueGreenRed,
+            2 => {
+                for mask in [masks[0], masks[1], masks[2]] {
+                    let shifted = mask >> mask.trailing_zeros();
+                    if mask == 0 || shifted.checked_add(1).is_none_or(|next| next & shifted != 0) {
+                        return Err(FramebufferError::UnsupportedPixelFormat);
+                    }
+                }
+                PixelLayout::BitMask { red: masks[0], green: masks[1], blue: masks[2] }
+            }
+            _ => return Err(FramebufferError::UnsupportedPixelFormat),
+        };
+        Ok(Self {
+            physical_base,
+            byte_len,
+            width: width as usize,
+            height: height as usize,
+            stride: stride as usize,
+            layout,
+        })
+    }
+
+    /// Converts 0xAARRGGBB into the native 32-bit GOP pixel representation.
+    /// The reserved/alpha byte is kept zero, as required by GOP pixel formats.
+    pub fn encode_argb(self, argb: u32) -> u32 {
+        let red = ((argb >> 16) & 0xff) as u8;
+        let green = ((argb >> 8) & 0xff) as u8;
+        let blue = (argb & 0xff) as u8;
+        match self.layout {
+            PixelLayout::RedGreenBlue => {
+                red as u32 | ((green as u32) << 8) | ((blue as u32) << 16)
+            }
+            PixelLayout::BlueGreenRed => {
+                blue as u32 | ((green as u32) << 8) | ((red as u32) << 16)
+            }
+            PixelLayout::BitMask { red: r, green: g, blue: b } => {
+                scale_channel(red, r) | scale_channel(green, g) | scale_channel(blue, b)
+            }
+        }
+    }
+
+    /// Returns the byte offset for a visible pixel, excluding row padding.
+    pub fn byte_offset(self, x: usize, y: usize) -> Option<usize> {
+        if x >= self.width || y >= self.height {
+            return None;
+        }
+        y.checked_mul(self.stride)?
+            .checked_add(x)?
+            .checked_mul(4)
+    }
+}
+
+fn scale_channel(value: u8, mask: u32) -> u32 {
+    if mask == 0 {
+        return 0;
+    }
+    let shift = mask.trailing_zeros();
+    let maximum = mask >> shift;
+    ((((value as u64 * maximum as u64 + 127) / 255) as u32) << shift) & mask
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn info(format: u32, masks: [u32; 4]) -> FramebufferInfo {
+        FramebufferInfo::new(0x8000_0000, 8 * 1024 * 1024, 1280, 720, 1280, format, masks).unwrap()
+    }
+
+    #[test]
+    fn encodes_rgb_and_bgr_layouts() {
+        assert_eq!(info(0, [0; 4]).encode_argb(0xff12_3456), 0x0056_3412);
+        assert_eq!(info(1, [0; 4]).encode_argb(0xff12_3456), 0x0012_3456);
+    }
+
+    #[test]
+    fn encodes_bitmask_layout() {
+        let fb = info(2, [0x0000_00ff, 0x0000_ff00, 0x00ff_0000, 0]);
+        assert_eq!(fb.encode_argb(0xff12_3456), 0x0056_3412);
+    }
+
+    #[test]
+    fn rejects_non_contiguous_bitmasks() {
+        assert_eq!(
+            FramebufferInfo::new(
+                0x1000, 4096, 8, 8, 8, 2, [0b101, 0b11000, 0b1110_0000, 0]
+            ),
+            Err(FramebufferError::UnsupportedPixelFormat)
+        );
+    }
+
+    #[test]
+    fn computes_checked_visible_pixel_offsets() {
+        let fb = info(0, [0; 4]);
+        assert_eq!(fb.byte_offset(3, 2), Some((2 * 1280 + 3) * 4));
+        assert_eq!(fb.byte_offset(1280, 0), None);
+        assert_eq!(fb.byte_offset(0, 720), None);
+    }
+}
