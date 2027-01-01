@@ -1,0 +1,104 @@
+schema_version = 1
+install_root = 'C:\\Oreboot\\SystemApps'
+status = 'planned'
+note = 'Catalogue only. No upstream source, binaries, or runtime compatibility is included.'
+
+[[apps]]
+id = 'pglove'
+name = 'PGlove'
+category = 'browser'
+path = 'Browser/PGlove'
+upstream = 'https://github.com/TechAdityaBRO/PGlove'
+kind = 'application'
+status = 'planned'
+
+[[apps]]
+id = 'azure-dev'
+name = 'Azure Developer CLI'
+category = 'development'
+path = 'Development/AzureDevCLI'
+upstream = 'https://github.com/Azure/azure-dev'
+kind = 'developer-cli'
+status = 'planned'
+
+[[apps]]
+id = 'azure-sdk'
+name = 'Azure SDK'
+category = 'development'
+path = 'Development/AzureSDK'
+upstream = 'https://github.com/Azure/azure-sdk'
+kind = 'sdk-library-collection'
+status = 'planned'
+
+[[apps]]
+id = 'calculator'
+name = 'Calculator'
+category = 'productivity'
+path = 'Productivity/Calculator'
+upstream = 'https://github.com/microsoft/calculator'
+kind = 'application'
+status = 'planned'
+
+[[apps]]
+id = 'powershell'
+name = 'PowerShell'
+category = 'development'
+path = 'Development/PowerShell'
+upstream = 'https://github.com/PowerShell/PowerShell'
+kind = 'shell-runtime'
+status = 'planned'
+
+[[apps]]
+id = 'powertoys'
+name = 'PowerToys'
+category = 'productivity'
+path = 'Productivity/PowerToys'
+upstream = 'https://github.com/microsoft/PowerToys'
+kind = 'utility-suite'
+status = 'planned'
+
+[[apps]]
+id = 'pwabuilder'
+name = 'PWABuilder'
+category = 'development'
+path = 'Development/PWABuilder'
+upstream = 'https://pwabuilder.com/'
+kind = 'web-service'
+status = 'planned'
+
+[[apps]]
+id = 'windows-terminal'
+name = 'Windows Terminal'
+category = 'terminal'
+path = 'Terminal/WindowsTerminal'
+upstream = 'https://github.com/microsoft/Terminal'
+kind = 'terminal-application'
+status = 'planned'
+
+[[apps]]
+id = 'vscode'
+name = 'Visual Studio Code'
+category = 'development'
+path = 'Development/VSCode'
+upstream = 'https://github.com/microsoft/vscode'
+kind = 'code-editor'
+status = 'planned'
+
+[[apps]]
+id = 'vscode-kubernetes-tools'
+name = 'Kubernetes Tools for VS Code'
+category = 'development'
+path = 'Development/VSCodeKubernetesTools'
+upstream = 'https://github.com/vscode-kubernetes-tools/vscode-kubernetes-tools'
+kind = 'vscode-extension'
+host = 'vscode'
+status = 'planned'
+
+[[apps]]
+id = 'wsl'
+name = 'Windows Subsystem for Linux'
+category = 'compatibility'
+path = 'Compatibility/WSL'
+upstream = 'https://learn.microsoft.com/windows/wsl'
+kind = 'compatibility-subsystem-target'
+status = 'planned'
