@@ -1,7 +1,17 @@
-schema_version = 1
+schema_version = 2
 install_root = 'C:\\Oreboot\\SystemApps'
-status = 'planned'
-note = 'Catalogue only. No upstream source, binaries, or runtime compatibility is included.'
+status = 'partial-native-application-core'
+note = 'Calculator has a tested native C++20 core. No SystemApps entry is yet launchable from the booted Oreboot desktop.'
+
+[[apps]]
+id = 'oreboot-calculator'
+name = 'Oreboot Calculator'
+category = 'productivity'
+path = 'Productivity/Calculator'
+kind = 'native-cpp20-application-core'
+status = 'native-core-tested'
+upstream = 'https://github.com/microsoft/calculator'
+note = 'Original Oreboot calculator logic; not a port of Microsoft Calculator and not yet connected to a booted app window.'
 
 [[apps]]
 id = 'pglove'
@@ -31,13 +41,13 @@ kind = 'sdk-library-collection'
 status = 'planned'
 
 [[apps]]
-id = 'calculator'
-name = 'Calculator'
+id = 'microsoft-calculator'
+name = 'Microsoft Calculator'
 category = 'productivity'
-path = 'Productivity/Calculator'
+path = 'Productivity/MicrosoftCalculator'
 upstream = 'https://github.com/microsoft/calculator'
-kind = 'application'
-status = 'planned'
+kind = 'upstream-reference'
+status = 'reference-only'
 
 [[apps]]
 id = 'powershell'
@@ -64,7 +74,7 @@ category = 'development'
 path = 'Development/PWABuilder'
 upstream = 'https://pwabuilder.com/'
 kind = 'web-service'
-status = 'planned'
+status = 'service-reference'
 
 [[apps]]
 id = 'windows-terminal'
