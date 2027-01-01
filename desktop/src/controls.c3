@@ -26,8 +26,10 @@ fn bool ui_rect_contains(Rect bounds, int x, int y)
 {
     if (bounds.width <= 0 || bounds.height <= 0) return false;
     if (x < bounds.x || y < bounds.y) return false;
-    // Subtraction avoids overflow from bounds.x + bounds.width.
-    return x - bounds.x < bounds.width && y - bounds.y < bounds.height;
+    // Widen before subtraction so extreme signed coordinates cannot overflow.
+    long dx = (long)x - (long)bounds.x;
+    long dy = (long)y - (long)bounds.y;
+    return dx < (long)bounds.width && dy < (long)bounds.height;
 }
 
 fn void ui_button_init(UiButton* button, Rect bounds)
