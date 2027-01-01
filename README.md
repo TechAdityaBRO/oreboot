@@ -30,7 +30,7 @@ Oreboot is aiming for an original, lightweight desktop OS with a familiar workfl
 | Kernel handoff | UEFI BootInfo and memory-map metadata validation |
 | Physical memory | Bounded 4 KiB frame allocator; only ConventionalMemory is admitted |
 | Paging | Host-tested page-table algorithms; not yet connected to production page tables or CR3 |
-| Storage | Read-only GPT parser with host-side malformed-image tests; no physical disk driver connection |
+| Storage | Read-only GPT and NTFS boot-sector metadata parsers with host-side malformed-image tests; no physical disk driver or mounted volume |
 | LiberNT UEFI and x86 HAL | Source snapshots imported; not integrated |
 | LiberNT memory and cache managers | Source snapshots imported; not integrated |
 | LiberNT NTFS driver and filesystem library | Source snapshots imported; not integrated |
@@ -70,7 +70,7 @@ Oreboot is evaluating [LiberNT](https://github.com/LiberNT/LiberNT) as a possibl
 | NTFS driver | `upstream/libernt/drivers/filesystems/ntfs/` | Imported; not integrated |
 | NTFS filesystem library | `upstream/libernt/sdk/lib/fslib/ntfslib_new/` and related helper files | Imported; not integrated |
 
-A merged source import is not a working subsystem. The active boot path remains the Rust UEFI application and Oreboot Rust kernel. The six snapshots are not members of the Cargo workspace and are not built by Oreboot CI. Their upstream dependencies, kernel contracts, build-system assumptions, and licence obligations must be resolved before integration.
+A merged source import is not a working subsystem. The active boot path remains the Rust UEFI application and Oreboot Rust kernel. The six snapshots are not members of the Cargo workspace and are not built by Oreboot CI. Their upstream dependencies, kernel contracts, build-system assumptions, and licence obligations must be resolved before integration. Oreboot now has a separate native, allocation-free NTFS boot-sector geometry parser in the workspace; it is not the imported LiberNT NTFS library or driver, and it does not mount or read files from a volume. See the [NTFS read-only foundation](docs/NTFS-READ-ONLY-FOUNDATION.md).
 
 See [the migration record](docs/LIBERNT-MIGRATION.md), [the six-component integration boundary and acceptance matrix](docs/LIBERNT-INTEGRATION.md), and [the next migration stages](docs/MIGRATION-NEXT-STAGES.md).
 
@@ -84,6 +84,7 @@ cargo check -p oreboot-uefi --target x86_64-unknown-uefi
 cargo check --workspace
 cargo test -p oreboot-loader-core
 cargo test -p oreboot-kernel --target x86_64-unknown-linux-gnu
+cargo test -p oreboot-ntfs-ro --target x86_64-unknown-linux-gnu
 cargo test --manifest-path terminal/Cargo.toml
 ```
 

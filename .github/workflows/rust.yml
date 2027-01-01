@@ -27,6 +27,12 @@ jobs:
         run: cargo check --workspace
       - name: Test kernel memory-map validation (host target)
         run: cargo test -p oreboot-kernel --target x86_64-unknown-linux-gnu
+      - name: Test NTFS read-only geometry parser
+        run: cargo test -p oreboot-ntfs-ro --target x86_64-unknown-linux-gnu
+      - name: Lint NTFS read-only geometry parser
+        run: cargo clippy -p oreboot-ntfs-ro --all-targets --target x86_64-unknown-linux-gnu -- -D warnings
+      - name: Check NTFS parser no_std compatibility
+        run: cargo check -p oreboot-ntfs-ro --target x86_64-unknown-none
       - name: Test cryptographic verification core
         run: cargo test -p oreboot-crypto-core --target x86_64-unknown-linux-gnu
       - name: Check no_std cryptographic core
