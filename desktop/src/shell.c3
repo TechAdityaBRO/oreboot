@@ -71,6 +71,36 @@ fn void desktop_init(DesktopState* desktop, int screen_width, int screen_height)
     };
 }
 
+
+fn int taskbar_group_x(int screen_width)
+{
+    int x = (screen_width - 294) / 2;
+    return x < 8 ? 8 : x;
+}
+
+fn Rect taskbar_start_button_rect(DesktopState* desktop)
+{
+    return { .x = taskbar_group_x(desktop.screen_width), .y = desktop.dock.y + 12, .width = 40, .height = 40 };
+}
+
+fn Rect taskbar_search_button_rect(DesktopState* desktop)
+{
+    return { .x = taskbar_group_x(desktop.screen_width) + 48, .y = desktop.dock.y + 13, .width = 44, .height = 38 };
+}
+
+fn Rect taskbar_app_button_rect(DesktopState* desktop, int slot)
+{
+    return { .x = taskbar_group_x(desktop.screen_width) + 102 + slot * 48, .y = desktop.dock.y + 13, .width = 38, .height = 38 };
+}
+
+fn bool desktop_rect_contains(Rect bounds, int x, int y)
+{
+    if (bounds.width <= 0 || bounds.height <= 0 || x < bounds.x || y < bounds.y) return false;
+    long dx = (long)x - (long)bounds.x;
+    long dy = (long)y - (long)bounds.y;
+    return dx < (long)bounds.width && dy < (long)bounds.height;
+}
+
 fn void toggle_start_menu(DesktopState* desktop)
 {
     if (!desktop_state_is_valid(desktop)) return;
