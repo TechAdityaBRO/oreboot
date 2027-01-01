@@ -97,84 +97,64 @@ fn void paint_dock(Framebuffer* fb, DesktopState* desktop)
 {
     Rect dock = desktop.dock;
     paint_rect(fb, dock, COLOR_PANEL_EDGE);
-    paint_rect(fb, {
-        .x = dock.x,
-        .y = dock.y + 1,
-        .width = dock.width,
-        .height = dock.height - 1
-    }, COLOR_PANEL);
+    paint_rect(fb, { .x = dock.x, .y = dock.y + 1, .width = dock.width, .height = dock.height - 1 }, COLOR_PANEL);
 
-    // Launcher remains at the left edge; application icons are centered.
-    paint_rect(fb, {
-        .x = 18,
-        .y = dock.y + 13,
-        .width = 38,
-        .height = 38
-    }, COLOR_ACCENT);
-    paint_rect(fb, {
-        .x = 28,
-        .y = dock.y + 23,
-        .width = 18,
-        .height = 18
-    }, COLOR_TEXT);
+    // Centered Windows 11-inspired Start, search and pinned-app group.
+    Rect start = taskbar_start_button_rect(desktop);
+    paint_rect(fb, start, COLOR_CARD);
+    paint_rect(fb, { .x = start.x + 10, .y = start.y + 10, .width = 8, .height = 8 }, COLOR_ACCENT);
+    paint_rect(fb, { .x = start.x + 21, .y = start.y + 10, .width = 8, .height = 8 }, COLOR_TEXT);
+    paint_rect(fb, { .x = start.x + 10, .y = start.y + 21, .width = 8, .height = 8 }, COLOR_TEXT);
+    paint_rect(fb, { .x = start.x + 21, .y = start.y + 21, .width = 8, .height = 8 }, COLOR_ACCENT);
 
-    int icon_size = 38;
-    int icon_gap = 12;
-    int icon_count = 4;
-    int group_width = icon_count * icon_size + (icon_count - 1) * icon_gap;
-    int icon_x = (fb.width - group_width) / 2;
-    int icon_y = dock.y + 13;
+    Rect search = taskbar_search_button_rect(desktop);
+    paint_rect(fb, search, COLOR_WINDOW);
+    paint_rect(fb, { .x = search.x + 10, .y = search.y + 11, .width = 12, .height = 12 }, COLOR_MUTED);
+    paint_rect(fb, { .x = search.x + 20, .y = search.y + 22, .width = 7, .height = 3 }, COLOR_MUTED);
 
-    for (int i = 0; i < icon_count; i++)
+    for (int i = 0; i < 4; i++)
     {
-        int x = icon_x + i * (icon_size + icon_gap);
-        uint icon_color = COLOR_WINDOW;
-        if (i == 0) icon_color = 0xFF2C496D;
-        if (i == 1) icon_color = 0xFF355B50;
-        if (i == 2) icon_color = 0xFF59446E;
-        if (i == 3) icon_color = 0xFF65523A;
-
-        paint_rect(fb, {
-            .x = x,
-            .y = icon_y,
-            .width = icon_size,
-            .height = icon_size
-        }, icon_color);
-        paint_rect(fb, {
-            .x = x + 9,
-            .y = icon_y + 9,
-            .width = 20,
-            .height = 20
-        }, COLOR_TEXT);
-
-        // Small activity marker under each app icon.
-        paint_rect(fb, {
-            .x = x + 16,
-            .y = dock.y + 55,
-            .width = 6,
-            .height = 3
-        }, i < desktop.window_count ? COLOR_ACCENT : COLOR_MUTED);
+        Rect app = taskbar_app_button_rect(desktop, i);
+        paint_rect(fb, app, COLOR_CARD);
+        if (i == 0)
+        {
+            paint_rect(fb, { .x = app.x + 7, .y = app.y + 11, .width = 13, .height = 5 }, COLOR_WARNING);
+            paint_rect(fb, { .x = app.x + 6, .y = app.y + 16, .width = 26, .height = 14 }, COLOR_WARNING);
+        }
+        else if (i == 1)
+        {
+            paint_rect(fb, { .x = app.x + 9, .y = app.y + 8, .width = 20, .height = 22 }, COLOR_ACCENT);
+            paint_rect(fb, { .x = app.x + 12, .y = app.y + 11, .width = 14, .height = 16 }, COLOR_WINDOW);
+            paint_rect(fb, { .x = app.x + 18, .y = app.y + 11, .width = 2, .height = 16 }, COLOR_ACCENT);
+        }
+        else if (i == 2)
+        {
+            paint_rect(fb, { .x = app.x + 8, .y = app.y + 8, .width = 22, .height = 22 }, COLOR_SUCCESS);
+            paint_rect(fb, { .x = app.x + 13, .y = app.y + 13, .width = 12, .height = 12 }, COLOR_WINDOW);
+        }
+        else
+        {
+            paint_rect(fb, { .x = app.x + 8, .y = app.y + 8, .width = 22, .height = 22 }, COLOR_MUTED);
+            paint_rect(fb, { .x = app.x + 13, .y = app.y + 13, .width = 12, .height = 12 }, COLOR_WINDOW);
+        }
+        if (i < desktop.window_count)
+        {
+            WindowState* window = &desktop.windows[i];
+            if (window.mode != WindowMode.CLOSED && window.mode != WindowMode.MINIMIZED)
+            {
+                paint_rect(fb, { .x = app.x + 15, .y = dock.y + 55, .width = 8, .height = 3 },
+                    window.focused ? COLOR_ACCENT : COLOR_MUTED);
+            }
+        }
     }
 
-    // Minimal system-tray indicators at the right edge.
-    paint_rect(fb, {
-        .x = fb.width - 112,
-        .y = dock.y + 25,
-        .width = 16,
-        .height = 12
-    }, COLOR_MUTED);
-    paint_rect(fb, {
-        .x = fb.width - 84,
-        .y = dock.y + 22,
-        .width = 18,
-        .height = 15
-    }, COLOR_MUTED);
-    paint_rect(fb, {
-        .x = fb.width - 52,
-        .y = dock.y + 24,
-        .width = 30,
-        .height = 13
-    }, COLOR_ACCENT);
+    // System tray stays right-aligned; omit it when there is no room.
+    if (fb.width >= 420)
+    {
+        paint_rect(fb, { .x = fb.width - 112, .y = dock.y + 25, .width = 16, .height = 12 }, COLOR_MUTED);
+        paint_rect(fb, { .x = fb.width - 84, .y = dock.y + 22, .width = 18, .height = 15 }, COLOR_MUTED);
+        paint_rect(fb, { .x = fb.width - 52, .y = dock.y + 24, .width = 30, .height = 13 }, COLOR_ACCENT);
+    }
 }
 
 fn void paint_desktop(Framebuffer* fb, DesktopState* desktop)
@@ -374,11 +354,35 @@ fn void desktop_handle_input(DesktopState* desktop, NativeDesktopInput input)
 
     if (!input.primary_pressed) return;
 
-    // Launcher button on the left side of the Dock.
-    if (input.pointer_y >= desktop.dock.y &&
-        input.pointer_x >= 0 && input.pointer_x < 72)
+    // Centered Start and search hit targets.
+    if (desktop_rect_contains(taskbar_start_button_rect(desktop), input.pointer_x, input.pointer_y) ||
+        desktop_rect_contains(taskbar_search_button_rect(desktop), input.pointer_x, input.pointer_y))
     {
         toggle_start_menu(desktop);
+        return;
+    }
+
+    // App buttons minimize the focused window or restore/focus it.
+    for (int slot = 0; slot < 4; slot++)
+    {
+        if (!desktop_rect_contains(taskbar_app_button_rect(desktop, slot), input.pointer_x, input.pointer_y)) continue;
+        if (slot >= desktop.window_count) return;
+        WindowState* task_window = &desktop.windows[slot];
+        if (task_window.mode == WindowMode.CLOSED) return;
+        if (task_window.mode == WindowMode.MINIMIZED)
+        {
+            task_window.mode = WindowMode.NORMAL;
+            task_window.bounds = task_window.restore_bounds;
+            focus_window(desktop, task_window.id);
+        }
+        else if (task_window.focused)
+        {
+            minimize_window(desktop, task_window.id);
+        }
+        else
+        {
+            focus_window(desktop, task_window.id);
+        }
         return;
     }
 
