@@ -171,6 +171,10 @@ jobs:
         run: |
           "$C3C" compile desktop/src/shell.c3 desktop/src/theme.c3 desktop/src/native_renderer.c3 desktop/demo/native_demo.c3 -o /tmp/oreboot-c3-desktop-demo
           /tmp/oreboot-c3-desktop-demo
+      - name: Compile and run native C3 controls demo
+        run: |
+          "$C3C" compile desktop/src/shell.c3 desktop/src/theme.c3 desktop/src/native_renderer.c3 desktop/src/controls.c3 desktop/demo/controls_demo.c3 -o /tmp/oreboot-c3-controls-demo
+          /tmp/oreboot-c3-controls-demo
       - name: Compile and run native C++ window-manager demo
         run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic -Idesktop/include -c desktop/c/ui_abi.c -o /tmp/oreboot-ui-abi.o
