@@ -6,6 +6,8 @@
 //! page-table layout and a safe physical-memory mapping must be established
 //! before a production store or activation path is added.
 
+pub mod mapped_store;
+
 use super::PhysAddr;
 
 const PAGE_SIZE: u64 = 4096;
