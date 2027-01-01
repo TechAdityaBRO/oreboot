@@ -1,0 +1,22 @@
+name: Oreboot SystemApps checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  native-calculator:
+    name: Native Calculator core (C++20)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile shared UI ABI
+        run: cc -std=c11 -Wall -Wextra -Werror -pedantic -Idesktop/include -c desktop/c/ui_abi.c -o /tmp/oreboot-ui-abi.o
+      - name: Build native desktop and Calculator tests
+        run: c++ -std=c++20 -Wall -Wextra -Werror -pedantic -Idesktop/include -Idesktop/cpp -ISystemApps/Productivity/Calculator desktop/cpp/window_manager.cpp SystemApps/Productivity/Calculator/calculator.cpp desktop/demo/native_demo.cpp /tmp/oreboot-ui-abi.o -o /tmp/oreboot-systemapps-test
+      - name: Run native application tests
+        run: /tmp/oreboot-systemapps-test
