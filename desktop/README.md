@@ -6,7 +6,7 @@ desktop/cpp and desktop/c. There is no HTML desktop runtime or browser demo.
 ## Native implementation
 - src/shell.c3: desktop/window state and shell actions.
 - src/theme.c3: native desktop geometry and palette.
-- src/native_renderer.c3: clipped framebuffer drawing for windows, Dock and launcher.
+- src/native_renderer.c3: clipped framebuffer drawing for windows, centered taskbar, launcher, search affordance and system tray.
 - src/controls.c3: allocation-free button, card and separator primitives with normalized pointer states.
 - cpp/window_manager.cpp: C++ window lifecycle and focus management.
 - include/oreboot/ui_abi.h and c/ui_abi.c: shared C ABI.
@@ -15,8 +15,7 @@ desktop/cpp and desktop/c. There is no HTML desktop runtime or browser demo.
 ## Native demos and checks
 CI pins C3 compiler v0.8.7, compiles and runs the C3 renderer demo, and
 compiles and runs the C++ window-manager and Calculator demo with strict
-warnings. The C3 demo checks Dock geometry, framebuffer bounds, launcher input,
-window dragging, resizing and title-bar controls. A second C3 demo checks button hover/press/release, disabled-state handling and control painting. The C++ demo checks window
+warnings. The C3 demo checks taskbar geometry, centered Start/search hit targets, taskbar app minimize/restore, framebuffer bounds, window dragging, resizing and title-bar controls. A second C3 demo checks button hover/press/release, disabled-state handling and control painting. The C++ demo checks window
 lifecycle and calculator input, arithmetic, chaining and error handling.
 
 ## Current limitations
