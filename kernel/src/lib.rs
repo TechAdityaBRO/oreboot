@@ -106,6 +106,22 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
             diagnostic_number(&serial, serial_ready, "OREBOOT: framebuffer height=", info.vertical_resolution as usize);
             diagnostic_number(&serial, serial_ready, "OREBOOT: framebuffer stride=", info.pixels_per_scan_line as usize);
 
+            match graphics::framebuffer::FramebufferInfo::new(
+                info.framebuffer_base,
+                info.framebuffer_size,
+                info.horizontal_resolution,
+                info.vertical_resolution,
+                info.pixels_per_scan_line,
+                info.pixel_format,
+                info.pixel_information,
+            ) {
+                Ok(framebuffer) => {
+                    diagnostic(&serial, serial_ready, "OREBOOT: framebuffer contract validated\\n");
+                    diagnostic_number(&serial, serial_ready, "OREBOOT: framebuffer byte-length=", framebuffer.byte_len);
+                }
+                Err(_) => diagnostic(&serial, serial_ready, "OREBOOT: framebuffer contract unsupported; display disabled\\n"),
+            }
+
             // SAFETY: the current kernel is single-core and this allocator is
             // touched only during one-time early initialization.
             let allocator = unsafe { &mut *core::ptr::addr_of_mut!(FRAME_ALLOCATOR) };
