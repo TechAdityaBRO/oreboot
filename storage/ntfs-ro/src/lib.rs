@@ -1,12 +1,12 @@
 #![no_std]
 
-#[cfg(test)]
-extern crate std;
-
 //! Bounded, read-only NTFS boot-sector metadata validation.
 //!
 //! This crate deliberately does not mount a volume, read MFT records, or write
 //! to disk. It validates the geometry needed by a future read-only block reader.
+
+#[cfg(test)]
+extern crate std;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum NtfsError {
