@@ -158,11 +158,12 @@ jobs:
           # The same EFI tree used to package the media is booted under OVMF.
           # The screenshot records the UEFI splash; the kernel currently
           # validates framebuffer metadata but does not render after handoff.
+          export OVMF_CODE
           xvfb-run -a bash -euo pipefail -c '
             set -euo pipefail
             timeout --signal=TERM --kill-after=5s 60s qemu-system-x86_64 \
               -machine q35 -m 256 -vga std \
-              -drive if=pflash,format=raw,readonly=on,file="'"`"$OVMF_CODE"`"'" \
+              -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
               -drive if=pflash,format=raw,file=/tmp/oreboot-OVMF-VARS.fd \
               -drive format=raw,file=fat:rw:esp-tree \
               -debugcon file:dist/oreboot-debug.log \
