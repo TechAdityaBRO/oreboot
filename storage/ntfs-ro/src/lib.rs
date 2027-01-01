@@ -1,5 +1,8 @@
 #![no_std]
 
+#[cfg(test)]
+extern crate std;
+
 //! Bounded, read-only NTFS boot-sector metadata validation.
 //!
 //! This crate deliberately does not mount a volume, read MFT records, or write
@@ -170,7 +173,7 @@ mod tests {
     }
 
     #[test]
-    fn parses_valid_ntfs_geometry_without_allocating() {
+    fn parses_valid_ntfs_geometry() {
         let sector = valid_boot_sector();
         let geometry = NtfsVolumeGeometry::parse_boot_sector(&sector, 120_000).unwrap();
         assert_eq!(geometry.bytes_per_sector, 512);
