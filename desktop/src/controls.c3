@@ -81,11 +81,23 @@ fn void ui_button_paint(Framebuffer* fb, UiButton* button)
     if (fb == null || button == null) return;
 
     uint fill = UI_BUTTON_IDLE;
-    if (button.disabled) fill = UI_BUTTON_DISABLED;
-    else if (button.pressed) fill = UI_BUTTON_PRESSED;
-    else if (button.hovered) fill = UI_BUTTON_HOVER;
+    if (button.disabled)
+    {
+        fill = UI_BUTTON_DISABLED;
+    }
+    else if (button.pressed)
+    {
+        fill = UI_BUTTON_PRESSED;
+    }
+    else if (button.hovered)
+    {
+        fill = UI_BUTTON_HOVER;
+    }
 
     paint_rect(fb, button.bounds, button.focused ? UI_BUTTON_FOCUS : UI_BUTTON_BORDER);
+    if (button.bounds.width <= 2 || button.bounds.height <= 2 ||
+        button.bounds.x >= fb.width || button.bounds.y >= fb.height ||
+        button.bounds.x == 2147483647 || button.bounds.y == 2147483647) return;
     Rect inner = {
         .x = button.bounds.x + 1,
         .y = button.bounds.y + 1,
@@ -99,6 +111,9 @@ fn void ui_card_paint(Framebuffer* fb, Rect bounds)
 {
     if (fb == null) return;
     paint_rect(fb, bounds, UI_CARD_BORDER);
+    if (bounds.width <= 2 || bounds.height <= 2 ||
+        bounds.x >= fb.width || bounds.y >= fb.height ||
+        bounds.x == 2147483647 || bounds.y == 2147483647) return;
     paint_rect(fb, {
         .x = bounds.x + 1,
         .y = bounds.y + 1,
