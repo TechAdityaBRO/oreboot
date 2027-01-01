@@ -47,6 +47,52 @@ fn void main()
         return;
     }
 
+    // The centered Start button is a real hit target.
+    Rect start_button = taskbar_start_button_rect(&desktop);
+    desktop_handle_input(&desktop, {
+        .pointer_x = start_button.x + 20,
+        .pointer_y = start_button.y + 20,
+        .primary_pressed = true
+    });
+    if (!desktop.start_menu_open)
+    {
+        io::printn("FAIL: centered taskbar Start button did not open the menu");
+        return;
+    }
+    desktop_handle_input(&desktop, {
+        .pointer_x = start_button.x + 20,
+        .pointer_y = start_button.y + 20,
+        .primary_pressed = true
+    });
+    if (desktop.start_menu_open)
+    {
+        io::printn("FAIL: centered taskbar Start button did not close the menu");
+        return;
+    }
+
+    // Taskbar app buttons minimize and restore their window.
+    Rect app_button = taskbar_app_button_rect(&desktop, 0);
+    desktop_handle_input(&desktop, {
+        .pointer_x = app_button.x + 18,
+        .pointer_y = app_button.y + 18,
+        .primary_pressed = true
+    });
+    if (desktop.windows[0].mode != WindowMode.MINIMIZED)
+    {
+        io::printn("FAIL: taskbar app button did not minimize the focused window");
+        return;
+    }
+    desktop_handle_input(&desktop, {
+        .pointer_x = app_button.x + 18,
+        .pointer_y = app_button.y + 18,
+        .primary_pressed = true
+    });
+    if (desktop.windows[0].mode != WindowMode.NORMAL || !desktop.windows[0].focused)
+    {
+        io::printn("FAIL: taskbar app button did not restore and focus the window");
+        return;
+    }
+
     desktop_handle_input(&desktop, { .start_pressed = true });
     if (!desktop.start_menu_open)
     {
