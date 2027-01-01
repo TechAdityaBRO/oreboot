@@ -7,6 +7,7 @@
 extern crate std;
 
 pub mod arch;
+pub mod boot;
 pub mod driver;
 pub mod fs;
 pub mod graphics;
@@ -26,10 +27,10 @@ const PMM_MAX_REGIONS: usize = 256;
 const PMM_MAX_TRACKED_FRAMES: usize = 1024;
 
 // The early kernel is single-core; SMP synchronization is a later milestone.
-static mut FRAME_ALLOCATOR: memory::pmm::FrameAllocator<
+static mut FRAME_ALLOCATOR: memory::manager::EarlyMemoryManager<
     PMM_MAX_REGIONS,
     PMM_MAX_TRACKED_FRAMES,
-> = memory::pmm::FrameAllocator::new();
+> = memory::manager::EarlyMemoryManager::new();
 
 /// Firmware-independent data passed at the UEFI handoff.
 #[repr(C)]
@@ -71,13 +72,20 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
         }
         diagnostic(&serial, serial_ready, "OREBOOT: exception IDT installed\n");
     }
+    let handoff = match boot::ValidatedBootHandoff::new(info) {
+        Ok(handoff) => handoff,
+        Err(_) => {
+            diagnostic(&serial, serial_ready, "OREBOOT: invalid boot handoff\\n");
+            halt_forever();
+        }
+    };
     if memory::validate_boot_info(info).is_err() {
         diagnostic(&serial, serial_ready, "OREBOOT: invalid boot information\n");
         halt_forever();
     }
 
     // SAFETY: UEFI keeps the map in static storage across ExitBootServices.
-    let memory_map = unsafe { memory::MemoryMapView::from_boot_info(info) };
+    let memory_map = unsafe { handoff.memory_map() };
     match memory_map {
         Ok(map) => {
             diagnostic(&serial, serial_ready, "OREBOOT: kernel handoff OK\n");
@@ -107,14 +115,14 @@ pub fn kernel_entry(info: &BootInfo) -> ! {
             }
             diagnostic(&serial, serial_ready, "OREBOOT: physical memory initialized\n");
 
-            let frame = match allocator.allocate() {
+            let frame = match allocator.allocate_frame() {
                 Ok(frame) => frame,
                 Err(_) => {
                     diagnostic(&serial, serial_ready, "OREBOOT: physical frame allocation failed\n");
                     halt_forever();
                 }
             };
-            if allocator.release(frame).is_err() {
+            if allocator.release_frame(frame).is_err() {
                 diagnostic(&serial, serial_ready, "OREBOOT: physical frame release failed\n");
                 halt_forever();
             }
