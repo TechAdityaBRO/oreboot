@@ -155,6 +155,13 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut EfiSystemTa
         return EFI_INVALID_PARAMETER;
     }
 
+    // Render a bounded graphical splash while UEFI still owns the GOP buffer.
+    if !unsafe { render_boot_splash(mode.framebuffer_base, mode.framebuffer_size,
+        graphics.horizontal_resolution, graphics.vertical_resolution,
+        graphics.pixels_per_scan_line, graphics.pixel_format, graphics.pixel_information) } {
+        return EFI_INVALID_PARAMETER;
+    }
+
     let mut map_size = MEMORY_MAP_BYTES;
     let mut map_key = 0usize;
     let mut descriptor_size = 0usize;
@@ -204,6 +211,81 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut EfiSystemTa
     }
 
     EFI_INVALID_PARAMETER
+}
+
+
+/// Draws a simple boot screen through UEFI GOP before ExitBootServices.
+/// This never hands the physical framebuffer to the kernel as a mapped pointer.
+unsafe fn render_boot_splash(
+    base: u64, size: usize, width: u32, height: u32, stride: u32,
+    pixel_format: u32, masks: [u32; 4],
+) -> bool {
+    if base == 0 || width == 0 || height == 0 || stride < width || pixel_format > 2 {
+        return false;
+    }
+    let Some(required) = (stride as usize).checked_mul(height as usize).and_then(|p| p.checked_mul(4)) else {
+        return false;
+    };
+    if required > size || base.checked_add(required as u64).is_none() {
+        return false;
+    }
+    if pixel_format == 2 {
+        let rgb = masks[0] | masks[1] | masks[2];
+        if rgb == 0 || (masks[0] & masks[1]) != 0
+            || (masks[0] & masks[2]) != 0 || (masks[1] & masks[2]) != 0 {
+            return false;
+        }
+    }
+    let framebuffer = base as *mut u32;
+    let w = width as usize;
+    let h = height as usize;
+    let s = stride as usize;
+    let pack = |r: u8, g: u8, b: u8| -> u32 {
+        match pixel_format {
+            0 => (r as u32) | ((g as u32) << 8) | ((b as u32) << 16),
+            1 => (b as u32) | ((g as u32) << 8) | ((r as u32) << 16),
+            2 => {
+                fn component(v: u8, mask: u32) -> u32 {
+                    if mask == 0 { return 0; }
+                    let shift = mask.trailing_zeros();
+                    let max = mask >> shift;
+                    ((((v as u64 * max as u64 + 127) / 255) as u32) << shift) & mask
+                }
+                component(r, masks[0]) | component(g, masks[1]) | component(b, masks[2])
+            }
+            _ => return 0,
+        }
+    };
+    let background = pack(10, 18, 32);
+    let panel = pack(24, 39, 61);
+    let accent = pack(78, 145, 255);
+    let light = pack(235, 242, 252);
+    let panel_w = w.min(640);
+    let panel_h = h.min(360);
+    let left = (w - panel_w) / 2;
+    let top = (h - panel_h) / 2;
+    for y in 0..h {
+        for x in 0..w {
+            let mut color = background;
+            if x >= left && x < left + panel_w && y >= top && y < top + panel_h {
+                color = if y < top + 5 { accent } else { panel };
+                let dx = x.abs_diff(left + panel_w / 2);
+                let dy = y.abs_diff(top + panel_h / 2);
+                if dx < 34 && dy < 34 && (dx < 9 || dy < 9 || dx.abs_diff(dy) < 5) {
+                    color = light;
+                }
+                if y >= top + panel_h.saturating_sub(38)
+                    && y < top + panel_h.saturating_sub(30)
+                    && x > left + 42 && x < left + panel_w.saturating_sub(42) {
+                    color = accent;
+                }
+            }
+            // SAFETY: dimensions and byte extent were checked; UEFI GOP owns
+            // this writable framebuffer until ExitBootServices completes.
+            unsafe { core::ptr::write_volatile(framebuffer.add(y * s + x), color); }
+        }
+    }
+    true
 }
 
 #[panic_handler]

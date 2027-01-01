@@ -1,36 +1,41 @@
 # Oreboot SystemApps
 
-Intended install location: C:\Oreboot\SystemApps\
+This directory defines the planned application catalogue for the future Oreboot desktop. It is a source-and-integration manifest, **not a collection of installed binaries**.
 
-| Application | Location | Current status |
-|---|---|---|
-| Oreboot Calculator | Productivity/Calculator | Native C++20 calculator core; not yet a boot-connected app window |
-| PGlove | Browser/PGlove | Planned; requires browser/runtime integration |
-| Azure Developer CLI | Development/AzureDevCLI | Planned; requires supported host/runtime |
-| Azure SDK | Development/AzureSDK | SDK/library collection, not a standalone app |
-| Microsoft Calculator | Upstream reference | Reference only; Oreboot uses its own native calculator core |
-| PowerShell | Development/PowerShell | Planned; requires .NET/runtime and OS services |
-| PowerToys | Productivity/PowerToys | Planned; requires Windows-specific services and APIs |
-| PWABuilder | Development/PWABuilder | Web service |
-| Windows Terminal | Terminal/WindowsTerminal | Planned; requires terminal and process services |
-| Visual Studio Code | Development/VSCode | Planned; requires supported runtime and platform services |
-| Kubernetes Tools for VS Code | Development/VSCodeKubernetesTools | VS Code extension; depends on VS Code |
-| WSL | Compatibility/WSL | Compatibility-subsystem target, not a normal app |
+The intended installed location is:
 
-Machine-readable metadata is in catalog.toml.
+`C:\\Oreboot\\SystemApps\\`
 
-## Integration rules
-1. Preserve upstream licences, notices, trademarks and attribution.
-2. Do not redistribute upstream source or binaries before licence review.
-3. Windows executables are not assumed to run on Oreboot; native ports or a
-   separately implemented compatibility layer are required.
-4. SDKs and extensions are dependencies of their host tools. PWABuilder is a
-   web service.
-5. Optional applications must never prevent the OS from booting.
+## Application catalogue
 
-## What is real today
-The Calculator directory contains native C++20 arithmetic and input-state
-logic with automated host tests. It is not yet wired to a booted desktop
-session. Other catalogue entries remain planned targets. No claim is made
-that PGlove, PowerShell, VS Code, PowerToys, Windows Terminal, WSL or the
-other upstream projects currently execute on Oreboot.
+| Application | Planned location | Upstream | Classification |
+|---|---|---|---|
+| PGlove | `Browser/PGlove` | [TechAdityaBRO/PGlove](https://github.com/TechAdityaBRO/PGlove) | Browser |
+| Azure Developer CLI | `Development/AzureDevCLI` | [Azure/azure-dev](https://github.com/Azure/azure-dev) | Developer CLI |
+| Azure SDK | `Development/AzureSDK` | [Azure/azure-sdk](https://github.com/Azure/azure-sdk) | SDK/library collection |
+| Calculator | `Productivity/Calculator` | [microsoft/calculator](https://github.com/microsoft/calculator) | Desktop application |
+| PowerShell | `Development/PowerShell` | [PowerShell/PowerShell](https://github.com/PowerShell/PowerShell) | Shell and scripting runtime |
+| PowerToys | `Productivity/PowerToys` | [microsoft/PowerToys](https://github.com/microsoft/PowerToys) | Utility suite |
+| PWABuilder | `Development/PWABuilder` | [pwabuilder.com](https://pwabuilder.com/) | Web-based development service |
+| Windows Terminal | `Terminal/WindowsTerminal` | [microsoft/Terminal](https://github.com/microsoft/Terminal) | Terminal application |
+| Visual Studio Code | `Development/VSCode` | [microsoft/vscode](https://github.com/microsoft/vscode) | Code editor |
+| Kubernetes Tools for VS Code | `Development/VSCodeKubernetesTools` | [vscode-kubernetes-tools](https://github.com/vscode-kubernetes-tools/vscode-kubernetes-tools) | VS Code extension |
+| Windows Subsystem for Linux | `Compatibility/WSL` | [Microsoft Learn: WSL](https://learn.microsoft.com/windows/wsl) | Compatibility subsystem target |
+
+Machine-readable metadata is in [catalog.toml](catalog.toml).
+
+## Integration policy
+
+1. Keep each upstream project independently versioned and preserve its licence, notices, trademarks, and attribution.
+2. Do not copy upstream source into Oreboot or redistribute upstream binaries until its licence and redistribution terms have been reviewed.
+3. Do not assume a Windows build runs on Oreboot. Each application needs a native port, a supported runtime, or a separately designed compatibility environment.
+4. Treat SDKs and extensions as dependencies of their host tools, not as standalone desktop programs.
+5. Treat PWABuilder as a web service unless a separately licensed and supported local component is identified.
+6. Treat WSL as a subsystem project requiring Linux ABI, kernel, virtualization/resource, and userspace compatibility work—not as a normal app install.
+7. Keep application installation separate from the kernel and boot path. A missing optional app must never prevent Oreboot from booting.
+
+## Current status
+
+All entries are **planned targets only**. This catalogue does not add application source code, executables, packages, a package manager, Windows API compatibility, .NET support, Linux compatibility, or a functioning desktop launcher. The current Oreboot kernel and storage limitations remain unchanged.
+
+Before shipping an application, record its upstream version/commit, licence review, required APIs and runtimes, build recipe, package integrity, install/uninstall behavior, and automated compatibility tests.
