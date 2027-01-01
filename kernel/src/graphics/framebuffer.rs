@@ -96,6 +96,67 @@ impl FramebufferInfo {
     }
 }
 
+/// A bounded writer over a framebuffer region that has already been mapped
+/// into the caller's virtual address space.
+///
+/// Constructing this value does not create a page-table mapping. The caller
+/// must first establish the mapping with the correct device-memory cache
+/// attributes, then create a mutable slice covering at least
+/// `stride * height` pixels. This type only performs checked pixel writes
+/// through that already-valid slice.
+pub struct FramebufferWriter<'a> {
+    info: FramebufferInfo,
+    pixels: &'a mut [u32],
+}
+
+impl<'a> FramebufferWriter<'a> {
+    pub fn new(
+        info: FramebufferInfo,
+        pixels: &'a mut [u32],
+    ) -> Result<Self, FramebufferError> {
+        let required = info
+            .stride
+            .checked_mul(info.height)
+            .ok_or(FramebufferError::SizeOverflow)?;
+        if pixels.len() < required {
+            return Err(FramebufferError::FramebufferTooSmall);
+        }
+        Ok(Self { info, pixels })
+    }
+
+    pub const fn info(&self) -> FramebufferInfo {
+        self.info
+    }
+
+    /// Writes one visible pixel in the framebuffer's native GOP format.
+    /// Returns false when the coordinates are outside the visible area.
+    pub fn write_pixel(&mut self, x: usize, y: usize, argb: u32) -> bool {
+        let Some(offset) = self.info.byte_offset(x, y) else {
+            return false;
+        };
+        let Some(index) = offset.checked_div(4) else {
+            return false;
+        };
+        let Some(pixel) = self.pixels.get_mut(index) else {
+            return false;
+        };
+        // Volatile access is required for device-backed framebuffer memory.
+        core::ptr::write_volatile(pixel, self.info.encode_argb(argb));
+        true
+    }
+
+    /// Clears visible pixels without modifying scan-line padding.
+    pub fn clear(&mut self, argb: u32) {
+        let encoded = self.info.encode_argb(argb);
+        for y in 0..self.info.height {
+            let start = y * self.info.stride;
+            for pixel in &mut self.pixels[start..start + self.info.width] {
+                core::ptr::write_volatile(pixel, encoded);
+            }
+        }
+    }
+}
+
 fn scale_channel(value: u8, mask: u32) -> u32 {
     if mask == 0 {
         return 0;
@@ -142,4 +203,40 @@ mod tests {
         assert_eq!(fb.byte_offset(1280, 0), None);
         assert_eq!(fb.byte_offset(0, 720), None);
     }
+    #[test]
+    fn writer_encodes_pixels_and_rejects_out_of_bounds_coordinates() {
+        let info = FramebufferInfo::new(0x1000, 32, 3, 2, 4, 1, [0; 4]).unwrap();
+        let mut pixels = [0xdead_beefu32; 8];
+        let mut writer = FramebufferWriter::new(info, &mut pixels).unwrap();
+
+        assert!(writer.write_pixel(2, 1, 0xff12_3456));
+        assert!(!writer.write_pixel(3, 1, 0xffff_ffff));
+        assert!(!writer.write_pixel(0, 2, 0xffff_ffff));
+        assert_eq!(writer.pixels[6], 0x0012_3456);
+        assert_eq!(writer.pixels[7], 0xdead_beef);
+    }
+
+    #[test]
+    fn writer_clear_preserves_scanline_padding() {
+        let info = FramebufferInfo::new(0x1000, 32, 3, 2, 4, 0, [0; 4]).unwrap();
+        let mut pixels = [0xdead_beefu32; 8];
+        let mut writer = FramebufferWriter::new(info, &mut pixels).unwrap();
+
+        writer.clear(0xff11_2233);
+        assert_eq!(&writer.pixels[0..3], &[0x0033_2211; 3]);
+        assert_eq!(writer.pixels[3], 0xdead_beef);
+        assert_eq!(&writer.pixels[4..7], &[0x0033_2211; 3]);
+        assert_eq!(writer.pixels[7], 0xdead_beef);
+    }
+
+    #[test]
+    fn writer_rejects_a_short_mapped_slice() {
+        let info = FramebufferInfo::new(0x1000, 32, 3, 2, 4, 0, [0; 4]).unwrap();
+        let mut pixels = [0u32; 7];
+        assert!(matches!(
+            FramebufferWriter::new(info, &mut pixels),
+            Err(FramebufferError::FramebufferTooSmall)
+        ));
+    }
+
 }
