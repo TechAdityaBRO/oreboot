@@ -5,6 +5,7 @@
 //! boot-services, ACPI and runtime regions remain unavailable until a later
 //! stage can prove that their contents are no longer needed.
 
+pub mod manager;
 pub mod pmm;
 pub mod paging;
 
