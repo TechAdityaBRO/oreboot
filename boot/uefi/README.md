@@ -28,3 +28,16 @@ The current kernel validates the memory map and GOP metadata, reports the
 framebuffer dimensions over serial/debugcon, and halts. It does not yet map or
 write to the framebuffer. This is not yet a separate ELF loader, page-table
 setup, or a complete operating system.
+
+
+## Automated visual boot verification
+
+The release-media workflow boots the packaged EFI tree with QEMU/OVMF, checks
+serial and debug-port markers for the kernel handoff and early memory/graphics
+contracts, captures the emulator display as `oreboot-boot.png`, and verifies
+that the PNG is non-empty, sufficiently large, and contains multiple colors.
+The screenshot is a UEFI-rendered boot splash captured during a successful
+kernel-handoff run. It is not a post-handoff kernel desktop screenshot: the
+kernel currently validates GOP metadata but does not yet map and render to the
+physical framebuffer after `ExitBootServices`. The workflow also retains
+`BOOT-LOG.txt` with serial and debug-port output.
