@@ -96,6 +96,67 @@ impl FramebufferInfo {
     }
 }
 
+/// A bounded writer over a framebuffer region that has already been mapped
+/// into the caller's virtual address space.
+///
+/// Constructing this value does not create a page-table mapping. The caller
+/// must first establish the mapping with the correct device-memory cache
+/// attributes, then create a mutable slice covering at least
+/// `stride * height` pixels. This type only performs checked pixel writes
+/// through that already-valid slice.
+pub struct FramebufferWriter<'a> {
+    info: FramebufferInfo,
+    pixels: &'a mut [u32],
+}
+
+impl<'a> FramebufferWriter<'a> {
+    pub fn new(
+        info: FramebufferInfo,
+        pixels: &'a mut [u32],
+    ) -> Result<Self, FramebufferError> {
+        let required = info
+            .stride
+            .checked_mul(info.height)
+            .ok_or(FramebufferError::SizeOverflow)?;
+        if pixels.len() < required {
+            return Err(FramebufferError::FramebufferTooSmall);
+        }
+        Ok(Self { info, pixels })
+    }
+
+    pub const fn info(&self) -> FramebufferInfo {
+        self.info
+    }
+
+    /// Writes one visible pixel in the framebuffer's native GOP format.
+    /// Returns false when the coordinates are outside the visible area.
+    pub fn write_pixel(&mut self, x: usize, y: usize, argb: u32) -> bool {
+        let Some(offset) = self.info.byte_offset(x, y) else {
+            return false;
+        };
+        let Some(index) = offset.checked_div(4) else {
+            return false;
+        };
+        let Some(pixel) = self.pixels.get_mut(index) else {
+            return false;
+        };
+        // Volatile access is required for device-backed framebuffer memory.
+        core::ptr::write_volatile(pixel, self.info.encode_argb(argb));
+        true
+    }
+
+    /// Clears visible pixels without modifying scan-line padding.
+    pub fn clear(&mut self, argb: u32) {
+        let encoded = self.info.encode_argb(argb);
+        for y in 0..self.info.height {
+            let start = y * self.info.stride;
+            for pixel in &mut self.pixels[start..start + self.info.width] {
+                core::ptr::write_volatile(pixel, encoded);
+            }
+        }
+    }
+}
+
 fn scale_channel(value: u8, mask: u32) -> u32 {
     if mask == 0 {
         return 0;
