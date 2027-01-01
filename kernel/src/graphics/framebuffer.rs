@@ -140,8 +140,12 @@ impl<'a> FramebufferWriter<'a> {
         let Some(pixel) = self.pixels.get_mut(index) else {
             return false;
         };
-        // Volatile access is required for device-backed framebuffer memory.
-        core::ptr::write_volatile(pixel, self.info.encode_argb(argb));
+        // SAFETY: `pixel` is a valid, uniquely borrowed element of the
+        // caller-provided mapped slice. The constructor checks the slice
+        // length, and byte_offset rejects coordinates outside the visible area.
+        // The caller is responsible for supplying a valid mapping and cache
+        // attributes before constructing this writer.
+        unsafe { core::ptr::write_volatile(pixel, self.info.encode_argb(argb)) };
         true
     }
 
@@ -151,7 +155,9 @@ impl<'a> FramebufferWriter<'a> {
         for y in 0..self.info.height {
             let start = y * self.info.stride;
             for pixel in &mut self.pixels[start..start + self.info.width] {
-                core::ptr::write_volatile(pixel, encoded);
+                // SAFETY: each element is within the validated mutable slice;
+                // the caller guarantees that the slice refers to a valid mapping.
+                unsafe { core::ptr::write_volatile(pixel, encoded) };
             }
         }
     }
