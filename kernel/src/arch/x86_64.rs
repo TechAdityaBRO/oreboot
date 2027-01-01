@@ -3,6 +3,7 @@
 //! COM1 is initialized for 38400 8N1. Writes use a bounded transmitter-ready
 //! poll so missing or wedged UART hardware cannot hang kernel startup.
 
+pub mod hal;
 pub mod idt;
 
 const COM1_BASE: u16 = 0x3F8;

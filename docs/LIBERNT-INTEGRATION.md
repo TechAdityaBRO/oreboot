@@ -10,12 +10,22 @@ Upstream source is pinned to [LiberNT/LiberNT commit `42273912fe3642dc5309525044
 
 | Component | Imported path | Oreboot interface required | Current state |
 |---|---|---|---|
-| UEFI bootloader | `upstream/libernt/bootloader/uefi/` | UEFI protocols, loader services, BootInfo/handoff adapter | Imported; not built or used |
-| x86 HAL | `upstream/libernt/hal/halx86/` | CPU/interrupt, APIC, ACPI, PCI, timer, DMA and kernel primitive contracts | Imported; not built or used |
-| Memory manager | `upstream/libernt/ntos/mm/` | Physical-frame ownership, virtual address-space and page-table APIs, synchronization | Imported; not built or used |
+| UEFI bootloader | `upstream/libernt/bootloader/uefi/` | UEFI protocols, loader services, BootInfo/handoff adapter | Oreboot Rust handoff adapter active; upstream C snapshot remains unbuilt |
+| x86 HAL | `upstream/libernt/hal/halx86/` | CPU/interrupt, APIC, ACPI, PCI, timer, DMA and kernel primitive contracts | Oreboot CPUID capability-discovery adapter active; upstream HAL remains unbuilt |
+| Memory manager | `upstream/libernt/ntos/mm/` | Physical-frame ownership, virtual address-space and page-table APIs, synchronization | Oreboot early frame-manager adapter active; upstream NT manager remains unbuilt |
 | Cache manager | `upstream/libernt/ntos/cc/` | Memory pages, filesystem/I/O requests, locks and cache object lifetime | Imported; not built or used |
 | NTFS driver | `upstream/libernt/drivers/filesystems/ntfs/` | Block-device reads, VFS, I/O request model, memory and cache interfaces | Imported; not built or used |
 | NTFS filesystem library | `upstream/libernt/sdk/lib/fslib/ntfslib_new/` plus related helper files | Bounded read-only block access, filesystem structures and error contract | Imported; not built or used |
+
+## Oreboot-owned adapters added
+
+The active Rust workspace now contains narrow adapters for the three requested boundaries:
+
+- `kernel/src/boot.rs` validates the versioned `BootInfo` contract and exposes a checked handoff view over the firmware memory map. The UEFI application remains the active loader; the imported LiberNT loader is not substituted.
+- `kernel/src/arch/x86_64/hal.rs` discovers the CPU vendor, APIC/NX capability bits, and physical-address width using CPUID. It does not configure APIC/interrupt routing or import the LiberNT HAL implementation.
+- `kernel/src/memory/manager.rs` wraps Oreboot's bounded conventional-memory frame allocator behind a manager API. It does not implement NT virtual address spaces or take ownership of active page tables.
+
+These are buildable Oreboot-native adapters, not integration of the upstream C snapshots. The upstream sources remain outside the Cargo workspace pending dependency closure and licence review.
 
 ## Existing Oreboot foundations
 
