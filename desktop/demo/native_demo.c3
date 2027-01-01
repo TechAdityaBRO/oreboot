@@ -143,6 +143,7 @@ fn void main()
     }
 
     // Negative-origin rectangles are clipped without wrapping coordinates.
+    demo_pixels[10 * 640 + 10] = 0xFF010203;
     paint_rect(&fb, {
         .x = -20,
         .y = -20,
@@ -156,6 +157,7 @@ fn void main()
     }
 
     // A large rectangle starting left of the screen may still intersect it.
+    demo_pixels[20 * 640 + 100] = 0xFF010203;
     paint_rect(&fb, {
         .x = -600,
         .y = 20,
