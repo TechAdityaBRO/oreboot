@@ -181,7 +181,7 @@ jobs:
             # interval. Preserve logs on every failure for actionable CI output.
             BOOTED=0
             for attempt in $(seq 1 40); do
-              if grep -Fq "OREBOOT: kernel handoff OK" dist/oreboot-debug.log 2>/dev/null; then
+              if grep -Fq "OREBOOT: kernel handoff OK" dist/oreboot-serial.log 2>/dev/null; then
                 BOOTED=1
                 break
               fi
@@ -207,12 +207,18 @@ jobs:
             }
           '
 
+          # Kernel diagnostics are emitted over the serial port by kernel/src/lib.rs.
+          # The debugcon file is retained for firmware/debug-port diagnostics.
           # Verify the VM reached the kernel and passed its early checks.
-          grep -q "OREBOOT: kernel handoff OK" dist/oreboot-debug.log
-          grep -q "OREBOOT: exception IDT installed" dist/oreboot-debug.log
-          grep -q "OREBOOT: memory map validated" dist/oreboot-debug.log
-          grep -q "OREBOOT: physical memory initialized" dist/oreboot-debug.log
-          grep -q "OREBOOT: frame allocation/release OK" dist/oreboot-debug.log
+          echo "=== QEMU serial output ==="
+          cat dist/oreboot-serial.log
+          echo "=== QEMU debug-port output ==="
+          cat dist/oreboot-debug.log
+          grep -q "OREBOOT: kernel handoff OK" dist/oreboot-serial.log
+          grep -q "OREBOOT: exception IDT installed" dist/oreboot-serial.log
+          grep -q "OREBOOT: memory map validated" dist/oreboot-serial.log
+          grep -q "OREBOOT: physical memory initialized" dist/oreboot-serial.log
+          grep -q "OREBOOT: frame allocation/release OK" dist/oreboot-serial.log
           grep -q "OREBOOT: GOP framebuffer metadata validated" dist/oreboot-serial.log
           grep -q "OREBOOT: framebuffer width=" dist/oreboot-serial.log
           grep -q "OREBOOT: framebuffer height=" dist/oreboot-serial.log
